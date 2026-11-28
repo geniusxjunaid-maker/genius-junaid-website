@@ -1148,6 +1148,202 @@
         :root[data-theme="light"] .scroll-indicator,
         :root[data-theme="light"] .hero-subtitle { color: #4a4a58; }
 
+        /* ── New hero ── */
+        :root { --h1-a: #ffffff; --h1-b: #b4b4c2; --glow-op: 0.5; }
+        :root[data-theme="light"] { --h1-a: #0a0a12; --h1-b: #4a4a5c; --glow-op: 0.28; }
+        .hero-section {
+            height: auto;
+            min-height: 100vh;
+            display: grid;
+            grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+            align-items: center;
+            gap: 2rem;
+            padding: 8.5rem 6vw 4rem;
+            pointer-events: auto;
+        }
+        .hero-copy { position: relative; z-index: 3; }
+        .hero-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.6rem;
+            padding: 0.6rem 1.3rem;
+            border: 1px solid rgba(0, 128, 255, 0.65);
+            border-radius: 40px;
+            background: rgba(0, 128, 255, 0.07);
+            box-shadow: 0 0 28px rgba(0, 128, 255, 0.25);
+            font-weight: 600;
+            font-size: 0.75rem;
+            letter-spacing: 0.26em;
+            text-transform: uppercase;
+            color: var(--white);
+            margin-bottom: 1.6rem;
+        }
+        .hero-h1 {
+            font-family: var(--font);
+            font-weight: 800;
+            font-size: clamp(2.2rem, 5.1vw, 5.6rem);
+            line-height: 0.98;
+            letter-spacing: -0.04em;
+            text-transform: uppercase;
+            margin-bottom: 1.1rem;
+        }
+        .hero-h1 .l1 {
+            display: block;
+            background: linear-gradient(180deg, var(--h1-a), var(--h1-b));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .hero-h1 .l2 {
+            display: block;
+            background: linear-gradient(180deg, #4db0ff, #0367ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            filter: drop-shadow(0 0 22px rgba(0, 128, 255, 0.45));
+        }
+        .hero-h1 .dot { color: var(--text-muted); -webkit-text-fill-color: var(--text-muted); }
+        .hero-tagline {
+            font-family: var(--font);
+            font-weight: 600;
+            font-size: clamp(1.3rem, 2.7vw, 2.5rem);
+            letter-spacing: -0.02em;
+            line-height: 1.2;
+            color: var(--white);
+            margin-bottom: 1.8rem;
+        }
+        .swoosh { position: relative; display: inline-block; color: #ffb800; }
+        .swoosh::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: -9px;
+            height: 10px;
+            background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 12' preserveAspectRatio='none'%3E%3Cpath d='M2 8 Q 60 1 120 5 T 198 3' fill='none' stroke='%23ffb800' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat center / 100% 100%;
+        }
+        .hero-role {
+            font-size: clamp(1rem, 1.7vw, 1.45rem);
+            line-height: 1.5;
+            color: var(--white);
+            margin-bottom: 2.2rem;
+        }
+        .hero-role strong { color: #4aa8ff; font-weight: 700; }
+        .hero-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 1.6rem;
+            margin-bottom: 2rem;
+        }
+        .hero-cta {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.7rem;
+            padding: 1.15rem 2.1rem;
+            border-radius: 50px;
+            background: linear-gradient(90deg, #0367ff, #1a8bff);
+            color: #fff;
+            font-weight: 700;
+            font-size: 0.85rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            text-decoration: none;
+            box-shadow: 0 0 40px rgba(0, 128, 255, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .hero-cta:hover { transform: translateY(-3px); box-shadow: 0 0 60px rgba(0, 128, 255, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.3); }
+        .hero-cta .arrow { transition: transform 0.3s ease; }
+        .hero-cta:hover .arrow { transform: translate(3px, -3px); }
+        .hero-sep { width: 1px; height: 64px; background: var(--border-subtle); }
+        .hero-stat { display: flex; align-items: center; gap: 0.9rem; }
+        .hero-stat .laurel { width: 46px; height: auto; flex: none; opacity: 0.95; }
+        .hero-stat .num {
+            font-weight: 800;
+            font-size: clamp(2.2rem, 3.6vw, 3.4rem);
+            letter-spacing: -0.04em;
+            line-height: 1;
+            color: #1a7bff;
+            margin-left: -2.2rem;
+            text-shadow: 0 0 28px rgba(0, 128, 255, 0.45);
+        }
+        .hero-stat .txt { display: flex; flex-direction: column; gap: 2px; font-size: 0.78rem; color: var(--text-muted); }
+        .hero-stat .txt strong { font-size: 1rem; font-weight: 700; color: var(--white); }
+        .hero-stat .txt em { font-style: normal; color: #4aa8ff; }
+        .hero-loc {
+            display: flex;
+            align-items: center;
+            gap: 0.7rem;
+            font-size: 0.9rem;
+            color: var(--white);
+        }
+        .hero-loc i { font-style: normal; color: var(--text-muted); }
+        .hero-loc .line { flex: 1; max-width: 340px; height: 1px; background: linear-gradient(90deg, rgba(0, 128, 255, 0.7), transparent); margin-left: 0.8rem; }
+
+        .hero-visual {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 60vh;
+        }
+        .hero-glow {
+            position: absolute;
+            width: 90%;
+            aspect-ratio: 1;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(3, 103, 255, 0.55) 0%, rgba(3, 103, 255, 0.18) 45%, transparent 70%);
+            filter: blur(30px);
+            opacity: var(--glow-op);
+            pointer-events: none;
+        }
+        .head-parallax { position: relative; will-change: transform; }
+        .head-float { position: relative; display: inline-block; will-change: transform; }
+        .hero-head {
+            position: relative;
+            z-index: 1;
+            display: block;
+            height: min(76vh, 820px);
+            width: auto;
+            max-width: 100%;
+            object-fit: contain;
+            filter: drop-shadow(0 30px 60px rgba(0, 60, 200, 0.45));
+            user-select: none;
+            -webkit-user-drag: none;
+        }
+        .hero-ring {
+            position: absolute;
+            left: 50%;
+            top: 80%;
+            width: 122%;
+            height: 24%;
+            transform: translate(-50%, -50%) rotate(-9deg);
+            border: 3px solid rgba(160, 210, 255, 0.95);
+            border-radius: 50%;
+            box-shadow: 0 0 16px #1a8bff, 0 0 52px rgba(0, 128, 255, 0.65), inset 0 0 18px rgba(0, 128, 255, 0.5);
+            pointer-events: none;
+        }
+        .hero-ring.back { z-index: 0; clip-path: inset(0 0 50% 0); }
+        .hero-ring.front { z-index: 2; clip-path: inset(50% 0 0 0); }
+        :root[data-theme="light"] .hero-head { filter: drop-shadow(0 30px 50px rgba(20, 60, 160, 0.3)); }
+        :root[data-theme="light"] .hero-pill { background: rgba(255, 255, 255, 0.7); }
+
+        @media (max-width: 900px) {
+            .hero-section {
+                grid-template-columns: 1fr;
+                padding: 7.5rem 1.4rem 3rem;
+                gap: 1rem;
+            }
+            .hero-h1 { font-size: clamp(2rem, 9vw, 3.4rem); }
+            .hero-visual { min-height: 0; margin-top: 1rem; }
+            .hero-head { height: min(52vh, 440px); }
+            .hero-sep { display: none; }
+        }
+
         /* ── Responsive ── */
         @media (max-width: 768px) {
             .hero-name {
@@ -1201,9 +1397,6 @@
             }
         }
         @media (max-width: 480px) {
-            .hero-section {
-                height: 90vh;
-            }
             .hero-name {
                 font-size: 2.2rem;
             }
@@ -1242,19 +1435,33 @@
     <!-- ═══════════════ ABOUT PAGE ═══════════════ -->
     <div class="page active" id="page-about">
         <section class="hero-section" id="hero">
-            <div class="hero-text">
-                <h1 class="hero-name" id="hero-name">JUNAID</h1>
-                <p class="hero-subtitle" id="hero-subtitle">
-                    <span class="word">Creative</span>
-                    <span class="hero-dot"></span>
-                    <span class="word">Designer</span>
-                    <span class="hero-dot"></span>
-                    <span class="word">Thumbnail</span>
-                    <span class="hero-dot"></span>
-                    <span class="word">Specialist</span>
-                </p>
+            <div class="hero-copy">
+                <span class="hero-pill hero-anim"><span class="wave">&#128075;</span> Introduction</span>
+                <h1 class="hero-h1 hero-anim"><span class="l1">Hey, I&rsquo;m</span><span class="l2">Genius Junaid<span class="dot">.</span></span></h1>
+                <p class="hero-tagline hero-anim">Turning Ideas Into <span class="swoosh">Visual Impact.</span></p>
+                <p class="hero-role hero-anim">I&rsquo;m a <strong>YouTube Thumbnail Strategist</strong> &amp; Visual Designer</p>
+                <div class="hero-actions hero-anim">
+                    <a href="#" class="hero-cta" data-page="work" data-cursor="btn">Explore My Work <span class="arrow">&#8599;</span></a>
+                    <span class="hero-sep"></span>
+                    <div class="hero-stat">
+                        <svg class="laurel" viewBox="0 0 64 68" aria-hidden="true" fill="#1a7bff"><ellipse cx="23.0" cy="11.7" rx="3.6" ry="7.2" transform="rotate(-130.0 23.0 11.7)"/><ellipse cx="41.0" cy="11.7" rx="3.6" ry="7.2" transform="rotate(-50.0 41.0 11.7)"/><ellipse cx="15.1" cy="16.9" rx="3.6" ry="7.2" transform="rotate(-152.7 15.1 16.9)"/><ellipse cx="48.9" cy="16.9" rx="3.6" ry="7.2" transform="rotate(-27.3 48.9 16.9)"/><ellipse cx="9.9" cy="24.8" rx="3.6" ry="7.2" transform="rotate(-175.3 9.9 24.8)"/><ellipse cx="54.1" cy="24.8" rx="3.6" ry="7.2" transform="rotate(-4.7 54.1 24.8)"/><ellipse cx="8.0" cy="34.0" rx="3.6" ry="7.2" transform="rotate(-198.0 8.0 34.0)"/><ellipse cx="56.0" cy="34.0" rx="3.6" ry="7.2" transform="rotate(18.0 56.0 34.0)"/><ellipse cx="9.9" cy="43.2" rx="3.6" ry="7.2" transform="rotate(-220.7 9.9 43.2)"/><ellipse cx="54.1" cy="43.2" rx="3.6" ry="7.2" transform="rotate(40.7 54.1 43.2)"/><ellipse cx="15.1" cy="51.1" rx="3.6" ry="7.2" transform="rotate(-243.3 15.1 51.1)"/><ellipse cx="48.9" cy="51.1" rx="3.6" ry="7.2" transform="rotate(63.3 48.9 51.1)"/><ellipse cx="23.0" cy="56.3" rx="3.6" ry="7.2" transform="rotate(-266.0 23.0 56.3)"/><ellipse cx="41.0" cy="56.3" rx="3.6" ry="7.2" transform="rotate(86.0 41.0 56.3)"/></svg>
+                        <span class="num">04+</span>
+                        <div class="txt"><strong>Years of Experience</strong><span>Graphic Design &amp; Visual Communication</span><em>Since 2022</em></div>
+                    </div>
+                </div>
+                <div class="hero-loc hero-anim">
+                    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="#1a7bff" d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>
+                    <span>Based in India</span><i>&bull;</i><span>Working Worldwide</span><span class="line"></span>
+                </div>
             </div>
-            <div class="scroll-indicator">Scroll to explore</div>
+            <div class="hero-visual">
+                <div class="hero-glow"></div>
+                <div class="head-parallax"><div class="head-float">
+                    <span class="hero-ring back"></span>
+                    <img class="hero-head" src="assets/hero-head.webp" alt="Genius Junaid" width="832" height="1200" decoding="async">
+                    <span class="hero-ring front"></span>
+                </div></div>
+            </div>
         </section>
         <div class="content-wrap">
             <section class="stats-row" id="stats-row">
@@ -1783,24 +1990,39 @@
 
         // Hero SplitText
         function animateHero() {
-            const heroName = document.getElementById('hero-name');
-            const heroSubtitle = document.getElementById('hero-subtitle');
-            if (!heroName || !heroSubtitle) return;
-            // Split hero name into chars
-            const text = heroName.textContent;
-            heroName.innerHTML = '';
-            text.split('').forEach(ch => {
-                const span = document.createElement('span');
-                span.className = 'char';
-                span.textContent = ch;
-                heroName.appendChild(span);
-            });
-            const chars = heroName.querySelectorAll('.char');
-            const words = heroSubtitle.querySelectorAll('.word');
-
+            const items = document.querySelectorAll('.hero-anim');
+            const visual = document.querySelector('.hero-visual');
+            if (!items.length || !visual) return;
+            const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            gsap.set(items, { opacity: 0, y: 36 });
+            gsap.set(visual, { opacity: 0, x: 80, scale: 0.94 });
             const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
-            tl.to(chars, { opacity: 1, y: 0, rotateX: 0, duration: 0.7, stagger: 0.06, delay: 0.4 });
-            tl.to(words, { opacity: 1, y: 0, duration: 0.6, stagger: 0.1 }, '-=0.3');
+            tl.to(items, { opacity: 1, y: 0, duration: 0.8, stagger: 0.12, delay: 0.3 });
+            tl.to(visual, { opacity: 1, x: 0, scale: 1, duration: 1.2 }, '-=1.0');
+            if (reduce) return;
+
+            // floating motion
+            gsap.to('.head-float', { y: -16, rotation: 1.2, duration: 3.4, yoyo: true, repeat: -1, ease: 'sine.inOut' });
+            gsap.to('.hero-glow', { scale: 1.08, duration: 2.8, yoyo: true, repeat: -1, ease: 'sine.inOut' });
+            gsap.to('.hero-ring', { opacity: 0.7, duration: 2.2, yoyo: true, repeat: -1, ease: 'sine.inOut' });
+
+            // mouse parallax / tilt
+            const par = document.querySelector('.head-parallax');
+            if (par && window.matchMedia('(pointer: fine)').matches) {
+                gsap.set(par, { transformPerspective: 900 });
+                const qx = gsap.quickTo(par, 'x', { duration: 0.9, ease: 'power3' });
+                const qy = gsap.quickTo(par, 'y', { duration: 0.9, ease: 'power3' });
+                const qry = gsap.quickTo(par, 'rotationY', { duration: 0.9, ease: 'power3' });
+                const qrx = gsap.quickTo(par, 'rotationX', { duration: 0.9, ease: 'power3' });
+                document.addEventListener('mousemove', (e) => {
+                    const nx = e.clientX / window.innerWidth - 0.5;
+                    const ny = e.clientY / window.innerHeight - 0.5;
+                    qx(nx * 30);
+                    qy(ny * 20);
+                    qry(nx * 12);
+                    qrx(-ny * 9);
+                });
+            }
         }
 
         // Stats counter
