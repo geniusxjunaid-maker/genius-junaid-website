@@ -1,0 +1,1792 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Junaid — Thumbnail Designer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #050508;
+            --white: #ffffff;
+            --white-soft: #f0f0f2;
+            --text-muted: #909098;
+            --electric: #0080ff;
+            --electric-deep: #0055cc;
+            --electric-glow: rgba(0, 128, 255, 0.4);
+            --card-bg: #0c0c14;
+            --border-subtle: rgba(255, 255, 255, 0.06);
+            --font: 'Sora', sans-serif;
+            --cursor-size: 28px;
+            --cursor-dot: 6px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        html {
+            scroll-behavior: auto;
+            background: var(--bg);
+            cursor: none;
+        }
+        body {
+            font-family: var(--font);
+            background: var(--bg);
+            color: var(--white-soft);
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            cursor: none;
+            font-weight: 400;
+            line-height: 1.6;
+        }
+        a,
+        button,
+        input,
+        textarea,
+        [data-cursor] {
+            cursor: none;
+        }
+
+        /* ── Custom Cursor ── */
+        .cursor-outer {
+            position: fixed;
+            width: var(--cursor-size);
+            height: var(--cursor-size);
+            border: 1.5px solid rgba(0, 128, 255, 0.7);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9999;
+            transition: width 0.25s ease, height 0.25s ease, border-color 0.25s ease,
+                background 0.25s ease;
+            mix-blend-mode: difference;
+            transform: translate(-50%, -50%);
+        }
+        .cursor-outer.hover-link {
+            width: 56px;
+            height: 56px;
+            background: rgba(0, 128, 255, 0.15);
+            border-color: var(--electric);
+            mix-blend-mode: normal;
+        }
+        .cursor-outer.hover-btn {
+            width: 70px;
+            height: 70px;
+            background: rgba(0, 128, 255, 0.2);
+            border-color: #fff;
+            mix-blend-mode: normal;
+        }
+        .cursor-dot {
+            position: fixed;
+            width: var(--cursor-dot);
+            height: var(--cursor-dot);
+            background: var(--electric);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 10000;
+            transform: translate(-50%, -50%);
+            box-shadow: 0 0 14px var(--electric-glow), 0 0 30px rgba(0, 128, 255, 0.5);
+        }
+
+        /* ── Grain & Vignette ── */
+        .grain-overlay {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 9997;
+            opacity: 0.04;
+            mix-blend-mode: overlay;
+            background: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+            background-size: 160px 160px;
+        }
+        .vignette-overlay {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 9996;
+            background: radial-gradient(ellipse at center, transparent 50%, rgba(5, 5, 8, 0.85) 100%);
+        }
+
+        /* ── 3D Canvas ── */
+        #three-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* ── Navigation ── */
+        .nav {
+            position: fixed;
+            top: 1.1rem;
+            right: 1.5rem;
+            left: auto;
+            height: 3.4rem;
+            align-items: center;
+            transform: none;
+            z-index: 100;
+            display: flex;
+            gap: 2.5rem;
+            background: rgba(10, 10, 18, 0.65);
+            backdrop-filter: blur(20px);
+            padding: 0 2.5rem;
+            border-radius: 50px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .nav a {
+            font-family: var(--font);
+            font-weight: 500;
+            font-size: 0.7rem;
+            letter-spacing: 0.22em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            text-decoration: none;
+            transition: color 0.35s ease;
+            position: relative;
+        }
+        .nav a.active,
+        .nav a:hover {
+            color: var(--white);
+        }
+        .nav a.active::after {
+            content: '';
+            position: absolute;
+            bottom: -6px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            background: var(--electric);
+            box-shadow: 0 0 12px var(--electric-glow);
+        }
+
+        /* ── Logo (top-left) & Lets Talk (top-right) ── */
+        .logo {
+            position: fixed;
+            top: 1.1rem;
+            left: 1.5rem;
+            height: 3.4rem;
+            display: flex;
+            align-items: center;
+            z-index: 101;
+            font-family: var(--font);
+            font-weight: 800;
+            font-size: 1.7rem;
+            letter-spacing: -0.03em;
+            line-height: 1;
+            color: var(--white);
+            text-transform: uppercase;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+        .nav { align-items: center; }
+        .nav a.nav-cta {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: #fafafa;
+            color: #0a0a0a;
+            font-weight: 600;
+            font-size: 0.7rem;
+            letter-spacing: 0.18em;
+            padding: 0.55rem 1.2rem;
+            margin: -0.3rem -1.2rem -0.3rem 0;
+            border-radius: 40px;
+            transition: background 0.3s ease, color 0.3s ease, box-shadow 0.3s ease;
+        }
+        .nav a.nav-cta .arrow {
+            display: inline-block;
+            font-size: 0.9rem;
+            letter-spacing: 0;
+            transition: transform 0.3s ease;
+        }
+        .nav a.nav-cta:hover {
+            background: var(--electric);
+            color: #fff;
+            box-shadow: 0 0 30px var(--electric-glow);
+        }
+        .nav a.nav-cta:hover .arrow { transform: translateX(4px); }
+        .nav a.nav-cta.active::after { display: none; }
+
+        /* ── Page System ── */
+        .page {
+            display: none;
+            position: relative;
+            z-index: 10;
+            min-height: 100vh;
+        }
+        .page.active {
+            display: block;
+        }
+
+        /* ── Hero ── */
+        .hero-section {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            pointer-events: none;
+        }
+        .hero-text {
+            text-align: center;
+            z-index: 20;
+            pointer-events: none;
+        }
+        .hero-name {
+            font-family: var(--font);
+            font-weight: 800;
+            font-size: clamp(5rem, 14vw, 16rem);
+            letter-spacing: -0.04em;
+            line-height: 0.88;
+            color: var(--white);
+            text-transform: uppercase;
+            user-select: none;
+            position: relative;
+        }
+        .hero-name .char {
+            display: inline-block;
+            opacity: 0;
+            transform: translateY(80px) rotateX(-40deg);
+            will-change: transform, opacity;
+        }
+        .hero-subtitle {
+            font-family: var(--font);
+            font-weight: 400;
+            font-size: clamp(0.85rem, 1.5vw, 1.2rem);
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-top: 1.5rem;
+            opacity: 0;
+            user-select: none;
+        }
+        .hero-subtitle .word {
+            display: inline-block;
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        .hero-dot {
+            display: inline-block;
+            width: 6px;
+            height: 6px;
+            background: var(--electric);
+            border-radius: 50%;
+            margin: 0 0.5em;
+            vertical-align: middle;
+            box-shadow: 0 0 16px var(--electric-glow);
+            animation: dotPulse 2.2s ease-in-out infinite;
+        }
+        @keyframes dotPulse {
+            0%,
+            100% {
+                box-shadow: 0 0 10px var(--electric-glow);
+            }
+            50% {
+                box-shadow: 0 0 32px var(--electric), 0 0 55px var(--electric-glow);
+            }
+        }
+        .scroll-indicator {
+            position: absolute;
+            bottom: 3rem;
+            left: 50%;
+            transform: translateX(-50%);
+            font-family: var(--font);
+            font-weight: 500;
+            font-size: 0.65rem;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            z-index: 20;
+            animation: floatUp 2.5s ease-in-out infinite;
+        }
+        @keyframes floatUp {
+            0%,
+            100% {
+                opacity: 0.35;
+                transform: translateX(-50%) translateY(0);
+            }
+            50% {
+                opacity: 0.9;
+                transform: translateX(-50%) translateY(-16px);
+            }
+        }
+
+        /* ── Content Sections ── */
+        .content-wrap {
+            position: relative;
+            z-index: 10;
+            background: var(--bg);
+            border-top: 1px solid var(--border-subtle);
+        }
+        .section-pad {
+            padding: 7rem 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .section-label {
+            font-family: var(--font);
+            font-weight: 600;
+            font-size: 0.68rem;
+            letter-spacing: 0.38em;
+            text-transform: uppercase;
+            color: var(--electric);
+            margin-bottom: 1.2rem;
+            text-align: center;
+        }
+        .section-heading {
+            font-family: var(--font);
+            font-weight: 700;
+            font-size: clamp(2.5rem, 6vw, 5rem);
+            letter-spacing: -0.03em;
+            text-align: center;
+            color: var(--white);
+            margin-bottom: 4rem;
+            line-height: 1.05;
+        }
+
+        /* ── Stats ── */
+        .stats-row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 3.5rem;
+            padding: 5rem 2rem;
+            max-width: 1100px;
+            margin: 0 auto;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+        .stat-item {
+            text-align: center;
+            flex: 1 1 150px;
+            min-width: 130px;
+        }
+        .stat-num {
+            font-family: var(--font);
+            font-weight: 700;
+            font-size: clamp(2.8rem, 6.5vw, 5rem);
+            letter-spacing: -0.03em;
+            color: var(--white);
+            line-height: 1;
+        }
+        .stat-num .suf {
+            color: var(--electric);
+        }
+        .stat-lbl {
+            font-family: var(--font);
+            font-weight: 500;
+            font-size: 0.65rem;
+            letter-spacing: 0.28em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-top: 0.5rem;
+        }
+        .stat-item.hl .stat-num {
+            color: var(--electric);
+            text-shadow: 0 0 50px var(--electric-glow);
+        }
+
+        /* ── Pillars ── */
+        .pillars-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+        .pillar-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-subtle);
+            border-radius: 3px;
+            padding: 2.8rem 2rem;
+            position: relative;
+            overflow: hidden;
+            opacity: 0;
+            transform: translateY(60px);
+            transition: border-color 0.5s ease, transform 0.5s cubic-bezier(0.22, 0.61, 0.36, 1),
+                box-shadow 0.5s ease;
+        }
+        .pillar-card.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .pillar-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 3px;
+            height: 0;
+            background: var(--electric);
+            transition: height 0.7s cubic-bezier(0.22, 0.61, 0.36, 1) 0.15s;
+        }
+        .pillar-card.visible::before {
+            height: 100%;
+        }
+        .pillar-card:hover {
+            border-color: rgba(0, 128, 255, 0.4);
+            box-shadow: 0 0 80px rgba(0, 128, 255, 0.06), 0 25px 60px rgba(0, 0, 0, 0.5);
+            transform: translateY(-8px);
+        }
+        .pillar-card .p-icon {
+            font-size: 2.6rem;
+            margin-bottom: 1rem;
+            display: block;
+        }
+        .pillar-card h3 {
+            font-family: var(--font);
+            font-weight: 700;
+            font-size: 1.9rem;
+            letter-spacing: -0.02em;
+            color: var(--white);
+            margin-bottom: 0.7rem;
+        }
+        .pillar-card p {
+            font-family: var(--font);
+            font-weight: 400;
+            font-size: 0.88rem;
+            line-height: 1.7;
+            color: var(--text-muted);
+        }
+        .pillar-card .p-num {
+            font-family: var(--font);
+            font-weight: 800;
+            font-size: 7rem;
+            position: absolute;
+            top: -15px;
+            right: 12px;
+            color: rgba(255, 255, 255, 0.015);
+            line-height: 1;
+            pointer-events: none;
+        }
+
+        /* ── Work Gallery ── */
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+        .gallery-item {
+            background: var(--card-bg);
+            border: 1px solid var(--border-subtle);
+            border-radius: 3px;
+            overflow: hidden;
+            opacity: 0;
+            transform: translateY(50px);
+            transition: all 0.5s cubic-bezier(0.22, 0.61, 0.36, 1);
+            cursor: pointer;
+        }
+        .gallery-item.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .gallery-item:hover {
+            border-color: rgba(0, 128, 255, 0.5);
+            box-shadow: 0 0 90px rgba(0, 128, 255, 0.1), 0 30px 70px rgba(0, 0, 0, 0.6);
+            transform: translateY(-10px);
+        }
+        .gallery-item .gi-img {
+            width: 100%;
+            aspect-ratio: 16/10;
+            object-fit: cover;
+            display: block;
+            background: #0a0a14;
+            transition: filter 0.5s ease;
+        }
+        .gallery-item:hover .gi-img {
+            filter: brightness(1.1) contrast(1.05);
+        }
+        .gallery-item .gi-info {
+            padding: 1.3rem 1.5rem;
+        }
+        .gallery-item .gi-tag {
+            font-family: var(--font);
+            font-weight: 500;
+            font-size: 0.6rem;
+            letter-spacing: 0.25em;
+            text-transform: uppercase;
+            color: var(--electric);
+        }
+        .gallery-item .gi-title {
+            font-family: var(--font);
+            font-weight: 600;
+            font-size: 1.1rem;
+            color: var(--white);
+            margin-top: 0.4rem;
+        }
+
+        /* ── Case Study Modal ── */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 2000;
+            background: rgba(5, 5, 8, 0.92);
+            backdrop-filter: blur(16px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.4s ease;
+        }
+        .modal-overlay.open {
+            opacity: 1;
+            pointer-events: all;
+        }
+        .modal-content {
+            background: var(--card-bg);
+            border: 1px solid var(--border-subtle);
+            border-radius: 6px;
+            max-width: 800px;
+            width: 90%;
+            max-height: 85vh;
+            overflow-y: auto;
+            padding: 3rem 2.5rem;
+            position: relative;
+            transform: translateY(40px);
+            transition: transform 0.5s cubic-bezier(0.22, 0.61, 0.36, 1);
+        }
+        .modal-overlay.open .modal-content {
+            transform: translateY(0);
+        }
+        .modal-close {
+            position: absolute;
+            top: 1.2rem;
+            right: 1.5rem;
+            font-size: 1.6rem;
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-family: var(--font);
+            transition: color 0.3s;
+        }
+        .modal-close:hover {
+            color: var(--white);
+        }
+        .modal-content h2 {
+            font-family: var(--font);
+            font-weight: 700;
+            font-size: 2.2rem;
+            letter-spacing: -0.03em;
+            color: var(--white);
+            margin-bottom: 1rem;
+        }
+        .modal-content .cs-meta {
+            display: flex;
+            gap: 2rem;
+            flex-wrap: wrap;
+            margin-bottom: 2rem;
+            font-family: var(--font);
+            font-weight: 500;
+            font-size: 0.7rem;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--electric);
+        }
+        .modal-content p {
+            font-family: var(--font);
+            font-weight: 400;
+            font-size: 0.9rem;
+            line-height: 1.8;
+            color: var(--text-muted);
+            margin-bottom: 1.2rem;
+        }
+        .modal-content .cs-ctr {
+            font-family: var(--font);
+            font-weight: 700;
+            font-size: 3rem;
+            color: var(--electric);
+            letter-spacing: -0.03em;
+            margin: 1.5rem 0;
+        }
+
+        /* ── Contact ── */
+        .contact-section {
+            text-align: center;
+            padding: 8rem 2rem;
+            max-width: 700px;
+            margin: 0 auto;
+            border-top: 1px solid var(--border-subtle);
+        }
+        .contact-cta {
+            font-family: var(--font);
+            font-weight: 700;
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            letter-spacing: -0.03em;
+            color: var(--white);
+            margin-bottom: 1rem;
+        }
+        .contact-sub {
+            color: var(--text-muted);
+            margin-bottom: 2.5rem;
+            font-size: 0.9rem;
+        }
+        .contact-btn {
+            display: inline-block;
+            font-family: var(--font);
+            font-weight: 700;
+            font-size: 1rem;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            padding: 1.2em 3.5em;
+            border: 2px solid var(--electric);
+            color: var(--electric);
+            text-decoration: none;
+            border-radius: 3px;
+            transition: all 0.4s ease;
+            cursor: none;
+            position: relative;
+            overflow: hidden;
+        }
+        .contact-btn:hover {
+            background: var(--electric);
+            color: #fff;
+            box-shadow: 0 0 60px var(--electric-glow);
+        }
+        .live-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background: #00ff88;
+            border-radius: 50%;
+            margin-right: 0.5em;
+            animation: livePulse 1.5s ease-in-out infinite;
+        }
+        @keyframes livePulse {
+            0%,
+            100% {
+                box-shadow: 0 0 6px #00ff88;
+            }
+            50% {
+                box-shadow: 0 0 20px #00ff88, 0 0 35px rgba(0, 255, 136, 0.5);
+            }
+        }
+
+        /* ── Footer ── */
+        .footer-section {
+            padding: 3rem 2rem;
+            text-align: center;
+            border-top: 1px solid var(--border-subtle);
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .footer-links {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 2rem;
+            margin-bottom: 1.5rem;
+        }
+        .footer-links a {
+            font-family: var(--font);
+            font-weight: 500;
+            font-size: 0.65rem;
+            letter-spacing: 0.28em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+        .footer-links a:hover {
+            color: var(--electric);
+        }
+        .footer-credit {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            opacity: 0.4;
+        }
+
+        /* ── Extra sections ── */
+        .reveal {
+            opacity: 0;
+            transform: translateY(50px);
+            transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.22, 0.61, 0.36, 1);
+        }
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .statement {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 8rem 2rem 5rem;
+            text-align: center;
+        }
+        .statement h2 {
+            font-family: var(--font);
+            font-weight: 700;
+            font-size: clamp(2rem, 5vw, 4rem);
+            letter-spacing: -0.03em;
+            line-height: 1.1;
+            color: var(--white);
+            margin-bottom: 1.6rem;
+        }
+        .statement h2 em {
+            font-style: normal;
+            color: var(--electric);
+        }
+        .statement p {
+            max-width: 640px;
+            margin: 0 auto;
+            font-size: 0.95rem;
+            line-height: 1.8;
+            color: var(--text-muted);
+        }
+        .mission-band {
+            border-top: 1px solid var(--border-subtle);
+            border-bottom: 1px solid var(--border-subtle);
+            background: linear-gradient(90deg, rgba(0, 128, 255, 0.06), transparent 70%);
+        }
+        .mission-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 5rem 2rem;
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 3rem;
+            align-items: center;
+        }
+        .mission-inner h2 {
+            font-family: var(--font);
+            font-weight: 800;
+            font-size: clamp(2.2rem, 5vw, 4.2rem);
+            letter-spacing: -0.04em;
+            line-height: 1;
+            color: var(--white);
+        }
+        .mission-inner p {
+            font-size: 0.92rem;
+            line-height: 1.8;
+            color: var(--text-muted);
+            margin-bottom: 1.8rem;
+        }
+        .link-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.7rem;
+            font-family: var(--font);
+            font-weight: 600;
+            font-size: 0.72rem;
+            letter-spacing: 0.22em;
+            text-transform: uppercase;
+            color: var(--electric);
+            border: 1px solid var(--electric);
+            padding: 1em 1.8em;
+            border-radius: 40px;
+            text-decoration: none;
+            transition: all 0.35s ease;
+        }
+        .link-btn:hover {
+            background: var(--electric);
+            color: #fff;
+            box-shadow: 0 0 40px var(--electric-glow);
+        }
+        .link-btn .arrow { transition: transform 0.3s ease; }
+        .link-btn:hover .arrow { transform: translateX(4px); }
+        .center-row {
+            text-align: center;
+            margin-top: 3.5rem;
+        }
+        .gi-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.65rem;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: 0.5rem;
+        }
+        .services-list {
+            border-top: 1px solid var(--border-subtle);
+        }
+        .service-row {
+            display: grid;
+            grid-template-columns: 90px 1fr 1.3fr;
+            gap: 2rem;
+            align-items: center;
+            padding: 2.2rem 0.5rem;
+            border-bottom: 1px solid var(--border-subtle);
+            transition: background 0.4s ease, padding-left 0.4s ease;
+        }
+        .service-row:hover {
+            background: rgba(0, 128, 255, 0.05);
+            padding-left: 1.5rem;
+        }
+        .service-row .sr-num {
+            font-weight: 600;
+            font-size: 0.75rem;
+            letter-spacing: 0.25em;
+            color: var(--electric);
+        }
+        .service-row h3 {
+            font-family: var(--font);
+            font-weight: 700;
+            font-size: clamp(1.4rem, 3vw, 2.2rem);
+            letter-spacing: -0.03em;
+            color: var(--white);
+        }
+        .service-row p {
+            font-size: 0.85rem;
+            line-height: 1.7;
+            color: var(--text-muted);
+        }
+        .cta-block {
+            text-align: center;
+            padding: 8rem 2rem 6rem;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        .cta-block h2 {
+            font-family: var(--font);
+            font-weight: 800;
+            font-size: clamp(2.4rem, 7vw, 5.5rem);
+            letter-spacing: -0.04em;
+            line-height: 1;
+            color: var(--white);
+            margin-bottom: 1.2rem;
+        }
+        .cta-block h2 em {
+            font-style: normal;
+            color: var(--electric);
+        }
+        .cta-block .cta-tag {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            margin-bottom: 2.5rem;
+        }
+        .footer-nav {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 2rem;
+            margin-bottom: 1.5rem;
+        }
+        .footer-nav a {
+            font-family: var(--font);
+            font-weight: 600;
+            font-size: 0.7rem;
+            letter-spacing: 0.28em;
+            text-transform: uppercase;
+            color: var(--white);
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+        .footer-nav a:hover { color: var(--electric); }
+        @media (max-width: 768px) {
+            .mission-inner { grid-template-columns: 1fr; padding: 3.5rem 1.2rem; }
+            .service-row { grid-template-columns: 1fr; gap: 0.6rem; }
+            .statement { padding: 5rem 1.2rem 3rem; }
+        }
+
+        /* ── Contact form ── */
+        .contact-form {
+            text-align: left;
+            display: grid;
+            gap: 1rem;
+            margin: 0 auto 2rem;
+        }
+        .contact-form .row2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+        .contact-form input,
+        .contact-form select,
+        .contact-form textarea {
+            width: 100%;
+            font-family: var(--font);
+            font-size: 0.9rem;
+            color: var(--white);
+            background: var(--card-bg);
+            border: 1px solid var(--border-subtle);
+            border-radius: 3px;
+            padding: 1rem 1.1rem;
+            outline: none;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+        .contact-form textarea { min-height: 140px; resize: vertical; }
+        .contact-form select { appearance: none; }
+        .contact-form input:focus,
+        .contact-form select:focus,
+        .contact-form textarea:focus {
+            border-color: var(--electric);
+            box-shadow: 0 0 30px rgba(0, 128, 255, 0.12);
+        }
+        .contact-form ::placeholder { color: var(--text-muted); opacity: 0.7; }
+        .contact-form .hp { position: absolute; left: -9999px; opacity: 0; height: 0; }
+        .contact-form button {
+            font-family: var(--font);
+            font-weight: 700;
+            font-size: 0.78rem;
+            letter-spacing: 0.25em;
+            text-transform: uppercase;
+            color: #fff;
+            background: var(--electric);
+            border: 1px solid var(--electric);
+            border-radius: 3px;
+            padding: 1.2em 2em;
+            transition: box-shadow 0.35s ease, opacity 0.3s ease;
+        }
+        .contact-form button:hover { box-shadow: 0 0 50px var(--electric-glow); }
+        .contact-form button:disabled { opacity: 0.5; }
+        .form-status { min-height: 1.4em; font-size: 0.85rem; text-align: center; color: var(--text-muted); }
+        .form-status.ok { color: #00ff88; }
+        .form-status.err { color: #ff6b6b; }
+        @media (max-width: 768px) { .contact-form .row2 { grid-template-columns: 1fr; } }
+
+        /* ── Responsive ── */
+        @media (max-width: 768px) {
+            .hero-name {
+                font-size: clamp(3rem, 10vw, 6rem);
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            .nav {
+                right: 0.6rem;
+                top: 0.8rem;
+                height: 2.9rem;
+                gap: 1rem;
+                padding: 0 1.2rem;
+            }
+            .logo {
+                top: 0.8rem;
+                left: 0.8rem;
+                height: 2.9rem;
+                font-size: 1rem;
+            }
+            .nav a.nav-cta {
+                padding: 0.4rem 0.8rem;
+                margin-right: -0.7rem;
+            }
+            .nav a {
+                font-size: 0.6rem;
+            }
+            .pillars-grid,
+            .gallery-grid {
+                grid-template-columns: 1fr;
+            }
+            .section-pad {
+                padding: 4rem 1rem;
+            }
+            .modal-content {
+                padding: 2rem 1.5rem;
+            }
+            .cursor-outer,
+            .cursor-dot {
+                display: none;
+            }
+            body,
+            a,
+            button {
+                cursor: auto;
+            }
+        }
+        @media (max-width: 440px) {
+            .nav {
+                top: 3.9rem;
+            }
+        }
+        @media (max-width: 480px) {
+            .hero-section {
+                height: 90vh;
+            }
+            .hero-name {
+                font-size: 2.2rem;
+            }
+            .hero-subtitle {
+                font-size: 0.6rem;
+                letter-spacing: 0.15em;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Custom Cursor -->
+    <div class="cursor-outer" id="cursor-outer"></div>
+    <div class="cursor-dot" id="cursor-dot"></div>
+
+    <!-- Grain & Vignette -->
+    <div class="grain-overlay"></div>
+    <div class="vignette-overlay"></div>
+
+    <!-- 3D Canvas -->
+    <canvas id="three-canvas"></canvas>
+
+    <!-- Navigation -->
+    <nav class="nav">
+        <a href="#" data-page="about" class="active">About</a>
+        <a href="#" data-page="work">Work</a>
+        <a href="#" class="nav-cta" data-page="contact" data-cursor="link">Lets Talk <span class="arrow">&rarr;</span></a>
+    </nav>
+    <a href="#" class="logo" data-page="about" data-cursor="link">GENIUS JUNAID</a>
+
+    <!-- ═══════════════ ABOUT PAGE ═══════════════ -->
+    <div class="page active" id="page-about">
+        <section class="hero-section" id="hero">
+            <div class="hero-text">
+                <h1 class="hero-name" id="hero-name">JUNAID</h1>
+                <p class="hero-subtitle" id="hero-subtitle">
+                    <span class="word">Creative</span>
+                    <span class="hero-dot"></span>
+                    <span class="word">Designer</span>
+                    <span class="hero-dot"></span>
+                    <span class="word">Thumbnail</span>
+                    <span class="hero-dot"></span>
+                    <span class="word">Specialist</span>
+                </p>
+            </div>
+            <div class="scroll-indicator">Scroll to explore</div>
+        </section>
+        <div class="content-wrap">
+            <section class="stats-row" id="stats-row">
+                <div class="stat-item hl"><div class="stat-num"><span class="count" data-target="500">0</span><span class="suf">+</span></div><div class="stat-lbl">Projects</div></div>
+                <div class="stat-item"><div class="stat-num"><span class="count" data-target="200">0</span><span class="suf">+</span></div><div class="stat-lbl">Clients</div></div>
+                <div class="stat-item"><div class="stat-num"><span class="count" data-target="50">0</span><span class="suf">K+</span></div><div class="stat-lbl">Subscribers</div></div>
+                <div class="stat-item hl"><div class="stat-num"><span class="count" data-target="10">0</span><span class="suf">M+</span></div><div class="stat-lbl">Views</div></div>
+            </section>
+            <section class="statement reveal">
+                <p class="section-label">The Idea</p>
+                <h2>Be the creator they never stop <em>clicking</em>.</h2>
+                <p>Strategy, design and storytelling come together in every thumbnail I make. The goal is simple: stop the scroll, earn the click, and keep the viewer coming back for more.</p>
+            </section>
+            <section class="mission-band">
+                <div class="mission-inner reveal">
+                    <h2>Designing thumbnails that get clicked.</h2>
+                    <div>
+                        <p>Every channel deserves visuals that are seen, felt and remembered. I build thumbnails and brand looks around one question: what makes a viewer choose your video over everyone else's?</p>
+                        <a href="#" class="link-btn" data-page="work" data-cursor="link">Learn More <span class="arrow">&rarr;</span></a>
+                    </div>
+                </div>
+            </section>
+            <section class="section-pad" id="pillars-section">
+                <p class="section-label">What I Do</p>
+                <h2 class="section-heading">Three Pillars of Craft</h2>
+                <div class="pillars-grid">
+                    <div class="pillar-card" data-delay="0"><span class="p-num">01</span><span class="p-icon">🎯</span><h3>Thumbnail Design</h3><p>High-conversion YouTube thumbnails engineered to stop the scroll. Every design is backed by CTR data and visual psychology.</p></div>
+                    <div class="pillar-card" data-delay="150"><span class="p-num">02</span><span class="p-icon">⚡</span><h3>Brand Identity</h3><p>Cohesive visual systems that make creators unmistakable across every platform.</p></div>
+                    <div class="pillar-card" data-delay="300"><span class="p-num">03</span><span class="p-icon">📈</span><h3>Content Strategy</h3><p>Data-driven creative direction that transforms casual viewers into loyal communities.</p></div>
+                </div>
+            </section>
+            <section class="section-pad" id="featured-work">
+                <p class="section-label">Projects</p>
+                <h2 class="section-heading">Stories of Clients,<br>Work &amp; Impact</h2>
+                <div class="gallery-grid" id="featured-grid">
+                    <div class="gallery-item" data-case="1">
+                        <img src="https://placehold.co/600x380/0c0c14/0080ff?text=Gaming+Thumbnail" alt="Gaming Thumbnail" class="gi-img">
+                        <div class="gi-info"><div class="gi-meta"><span>2026</span><span>Thumbnail Design</span></div><span class="gi-tag">Gaming</span><h4 class="gi-title">CTR Boost for Minecraft Creator</h4></div>
+                    </div>
+                    <div class="gallery-item" data-case="2">
+                        <img src="https://placehold.co/600x380/0c0c14/0080ff?text=Tech+Review" alt="Tech Review" class="gi-img">
+                        <div class="gi-info"><div class="gi-meta"><span>2026</span><span>Thumbnail Redesign</span></div><span class="gi-tag">Tech</span><h4 class="gi-title">Product Review Thumbnail Redesign</h4></div>
+                    </div>
+                    <div class="gallery-item" data-case="3">
+                        <img src="https://placehold.co/600x380/0c0c14/0080ff?text=Vlog+Pack" alt="Vlog Pack" class="gi-img">
+                        <div class="gi-info"><div class="gi-meta"><span>2026</span><span>Brand Pack</span></div><span class="gi-tag">Vlog</span><h4 class="gi-title">Lifestyle Creator Pack (5 Thumbs)</h4></div>
+                    </div>
+                </div>
+                <div class="center-row"><a href="#" class="link-btn" data-page="work" data-cursor="link">See More Projects <span class="arrow">&rarr;</span></a></div>
+            </section>
+            <section class="section-pad" id="services-section">
+                <p class="section-label">Services</p>
+                <h2 class="section-heading">What I Provide</h2>
+                <div class="services-list">
+                    <div class="service-row reveal"><span class="sr-num">01</span><h3>Thumbnail Design</h3><p>Custom, high-contrast YouTube thumbnails built to win the click, backed by competitor research and CTR data.</p></div>
+                    <div class="service-row reveal"><span class="sr-num">02</span><h3>Channel Branding</h3><p>Logo, banner, colors and typography that make your channel look consistent and unmistakable on every platform.</p></div>
+                    <div class="service-row reveal"><span class="sr-num">03</span><h3>A/B Testing &amp; CTR</h3><p>Multiple versions tested against each other so the best-performing thumbnail stays and the rest are dropped.</p></div>
+                    <div class="service-row reveal"><span class="sr-num">04</span><h3>Video SEO &amp; Packaging</h3><p>Titles, hooks and packaging advice that work together with the thumbnail to get more views.</p></div>
+                </div>
+            </section>
+            <section class="cta-block reveal">
+                <h2>So, are you ready to <em>stand out</em>?</h2>
+                <p class="cta-tag">Design it once. Make it count.</p>
+                <a href="#" class="link-btn" data-page="contact" data-cursor="link">Let's Talk <span class="arrow">&rarr;</span></a>
+            </section>
+            <footer class="footer-section">
+                <div class="footer-nav">
+                    <a href="#" data-page="work">Work</a>
+                    <a href="#" data-page="about">About</a>
+                    <a href="#" data-page="contact">Contact</a>
+                </div>
+                <div class="footer-links">
+                    <a href="https://www.instagram.com/geniusxjunaid/" target="_blank" rel="noopener">Instagram</a>
+                    <a href="https://www.behance.net/gallery/241242177/Thumbnail-designs-Portfolio-2026" target="_blank" rel="noopener">Behance</a>
+                    <a href="https://www.linkedin.com/in/geniusxjunaid/" target="_blank" rel="noopener">LinkedIn</a>
+                    <a href="https://x.com/geniusxjunaid" target="_blank" rel="noopener">X / Twitter</a>
+                    <a href="https://www.youtube.com/@geniusxjunaid" target="_blank" rel="noopener">YouTube</a>
+                </div>
+                <p class="footer-credit">&copy; 2026 Junaid. Built with cinematic precision.</p>
+            </footer>
+        </div>
+    </div>
+
+    <!-- ═══════════════ WORK PAGE ═══════════════ -->
+    <div class="page" id="page-work">
+        <div class="section-pad" style="padding-top: 8rem;">
+            <p class="section-label">Portfolio</p>
+            <h2 class="section-heading">Selected Work</h2>
+            <div class="gallery-grid" id="gallery-grid">
+                <div class="gallery-item" data-case="1">
+                    <img src="https://placehold.co/600x380/0c0c14/0080ff?text=Gaming+Thumbnail" alt="Gaming Thumbnail" class="gi-img">
+                    <div class="gi-info"><span class="gi-tag">Gaming</span><h4 class="gi-title">CTR Boost for Minecraft Creator</h4></div>
+                </div>
+                <div class="gallery-item" data-case="2">
+                    <img src="https://placehold.co/600x380/0c0c14/0080ff?text=Tech+Review" alt="Tech Review" class="gi-img">
+                    <div class="gi-info"><span class="gi-tag">Tech</span><h4 class="gi-title">Product Review Thumbnail Redesign</h4></div>
+                </div>
+                <div class="gallery-item" data-case="3">
+                    <img src="https://placehold.co/600x380/0c0c14/0080ff?text=Vlog+Pack" alt="Vlog Pack" class="gi-img">
+                    <div class="gi-info"><span class="gi-tag">Vlog</span><h4 class="gi-title">Lifestyle Creator Pack (5 Thumbs)</h4></div>
+                </div>
+            </div>
+        </div>
+        <footer class="footer-section">
+            <div class="footer-links">
+                <a href="https://www.instagram.com/geniusxjunaid/" target="_blank" rel="noopener">Instagram</a>
+                <a href="https://www.behance.net/gallery/241242177/Thumbnail-designs-Portfolio-2026" target="_blank" rel="noopener">Behance</a>
+                <a href="https://www.linkedin.com/in/geniusxjunaid/" target="_blank" rel="noopener">LinkedIn</a>
+                <a href="https://x.com/geniusxjunaid" target="_blank" rel="noopener">X / Twitter</a>
+                <a href="https://www.youtube.com/@geniusxjunaid" target="_blank" rel="noopener">YouTube</a>
+            </div>
+            <p class="footer-credit">&copy; 2026 Junaid. Built with cinematic precision.</p>
+        </footer>
+    </div>
+
+    <!-- ═══════════════ CONTACT PAGE ═══════════════ -->
+    <div class="page" id="page-contact">
+        <div class="contact-section">
+            <p class="section-label">Get In Touch</p>
+            <h2 class="contact-cta">Let's Build Something<br>Unforgettable</h2>
+            <p class="contact-sub"><span class="live-dot"></span> Currently available for new projects</p>
+            <form class="contact-form" id="contact-form" novalidate>
+                <div class="row2">
+                    <input type="text" name="name" placeholder="Your name" maxlength="100" required>
+                    <input type="email" name="email" placeholder="Your email" maxlength="200" required>
+                </div>
+                <select name="project_type">
+                    <option value="Thumbnail Design">Thumbnail Design</option>
+                    <option value="Channel Branding">Channel Branding</option>
+                    <option value="A/B Testing &amp; CTR">A/B Testing &amp; CTR</option>
+                    <option value="Video SEO &amp; Packaging">Video SEO &amp; Packaging</option>
+                    <option value="Something else">Something else</option>
+                </select>
+                <textarea name="message" placeholder="Tell me about your channel and what you need" maxlength="5000" required></textarea>
+                <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+                <button type="submit" data-cursor="btn">Send Message &rarr;</button>
+                <p class="form-status" id="form-status" role="status"></p>
+            </form>
+            <a href="https://www.instagram.com/geniusxjunaid/" target="_blank" rel="noopener" class="link-btn" data-cursor="link">Or DM on Instagram</a>
+        </div>
+        <footer class="footer-section">
+            <div class="footer-links">
+                <a href="https://www.instagram.com/geniusxjunaid/" target="_blank" rel="noopener">Instagram</a>
+                <a href="https://www.behance.net/gallery/241242177/Thumbnail-designs-Portfolio-2026" target="_blank" rel="noopener">Behance</a>
+                <a href="https://www.linkedin.com/in/geniusxjunaid/" target="_blank" rel="noopener">LinkedIn</a>
+                <a href="https://x.com/geniusxjunaid" target="_blank" rel="noopener">X / Twitter</a>
+                <a href="https://www.youtube.com/@geniusxjunaid" target="_blank" rel="noopener">YouTube</a>
+            </div>
+            <p class="footer-credit">&copy; 2026 Junaid. Built with cinematic precision.</p>
+        </footer>
+    </div>
+
+    <!-- Case Study Modal -->
+    <div class="modal-overlay" id="case-modal">
+        <div class="modal-content">
+            <button class="modal-close" id="modal-close">&times;</button>
+            <h2 id="modal-title">Case Study</h2>
+            <div class="cs-meta" id="modal-meta"></div>
+            <p id="modal-body"></p>
+            <div class="cs-ctr" id="modal-ctr"></div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="site-config.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js">
+    </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js">
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/@studio-freight/lenis@1.0.42/dist/lenis.min.js">
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/split-type@0.3.4/umd/index.min.js">
+    </script>
+    <script type="importmap">
+        { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
+    </script>
+
+    <script type="module">
+        import * as THREE from 'three';
+
+        // ─────────────────────────────────────
+        // THREE.JS — CUSTOM 3D SCENE
+        // ─────────────────────────────────────
+        const canvas = document.getElementById('three-canvas');
+        const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.1;
+
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color('#050508');
+        scene.fog = new THREE.FogExp2('#050508', 0.00025);
+
+        const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.5, 60);
+        camera.position.set(0, 0.4, 8);
+        camera.lookAt(0, 0, 0);
+
+        // Lighting
+        const ambient = new THREE.AmbientLight('#1a1a28', 0.6);
+        scene.add(ambient);
+        const key = new THREE.DirectionalLight('#ffffff', 0.7);
+        key.position.set(5, 4, 6);
+        key.castShadow = true;
+        key.shadow.mapSize.width = 1024;
+        key.shadow.mapSize.height = 1024;
+        key.shadow.camera.near = 0.5;
+        key.shadow.camera.far = 40;
+        key.shadow.camera.left = -10;
+        key.shadow.camera.right = 10;
+        key.shadow.camera.top = 10;
+        key.shadow.camera.bottom = -10;
+        scene.add(key);
+        const rimBlue = new THREE.PointLight('#0080ff', 22, 12, 1.6);
+        rimBlue.position.set(-3, 1.5, -4);
+        scene.add(rimBlue);
+        const rimBlue2 = new THREE.PointLight('#0080ff', 12, 9, 2);
+        rimBlue2.position.set(3, -1, -5);
+        scene.add(rimBlue2);
+        const fill = new THREE.PointLight('#334466', 2.5, 8, 2);
+        fill.position.set(1, -0.5, 5);
+        scene.add(fill);
+
+        // Main group
+        const mainGroup = new THREE.Group();
+        scene.add(mainGroup);
+
+        // ── Custom Objects: Thumbnail Frames ──
+        function createThumbnailFrame(w, h, color) {
+            const group = new THREE.Group();
+            const frameMat = new THREE.MeshStandardMaterial({
+                color,
+                roughness: 0.28,
+                metalness: 0.6,
+                emissive: new THREE.Color(color).multiplyScalar(0.15),
+            });
+            const thick = 0.06;
+            const depth = 0.12;
+            // Frame pieces
+            const topBar = new THREE.Mesh(new THREE.BoxGeometry(w + thick * 2, thick, depth), frameMat);
+            topBar.position.y = h / 2;
+            const bottomBar = new THREE.Mesh(new THREE.BoxGeometry(w + thick * 2, thick, depth), frameMat);
+            bottomBar.position.y = -h / 2;
+            const leftBar = new THREE.Mesh(new THREE.BoxGeometry(thick, h, depth), frameMat);
+            leftBar.position.x = -w / 2;
+            const rightBar = new THREE.Mesh(new THREE.BoxGeometry(thick, h, depth), frameMat);
+            rightBar.position.x = w / 2;
+            group.add(topBar, bottomBar, leftBar, rightBar);
+            // Inner screen
+            const screenMat = new THREE.MeshStandardMaterial({
+                color: '#0a0a18',
+                roughness: 0.5,
+                metalness: 0.3,
+                emissive: '#000814',
+                emissiveIntensity: 0.3,
+            });
+            const screen = new THREE.Mesh(new THREE.PlaneGeometry(w - 0.08, h - 0.08), screenMat);
+            screen.position.z = -depth / 2 - 0.01;
+            group.add(screen);
+            return group;
+        }
+
+        // Create 8 thumbnail frames orbiting
+        const frames = [];
+        const frameColors = ['#0080ff', '#0066dd', '#0099ff', '#0055bb', '#0088ee', '#0077dd', '#00a0ff',
+            '#0066cc'
+        ];
+        for (let i = 0; i < 8; i++) {
+            const fw = 0.7 + Math.random() * 0.7;
+            const fh = fw * (9 / 16);
+            const frame = createThumbnailFrame(fw, fh, frameColors[i]);
+            const angle = (i / 8) * Math.PI * 2;
+            const radius = 3.5 + Math.random() * 2;
+            frame.position.set(Math.cos(angle) * radius, (Math.random() - 0.5) * 2.5, Math.sin(angle) * radius);
+            frame.rotation.set((Math.random() - 0.5) * 0.6, Math.random() * Math.PI * 2, (Math.random() - 0.5) *
+                0.4);
+            frame.userData = { basePos: frame.position.clone(), baseRot: frame.rotation.clone(), speed: 0.3 + Math
+                    .random() * 0.7, radius, angle };
+            mainGroup.add(frame);
+            frames.push(frame);
+        }
+
+        // ── Play Button Objects ──
+        function createPlayButton(size) {
+            const group = new THREE.Group();
+            const ringGeo = new THREE.TorusGeometry(size, 0.04, 16, 48);
+            const ringMat = new THREE.MeshStandardMaterial({ color: '#0080ff', roughness: 0.2, metalness: 0.7,
+                emissive: '#001a33', emissiveIntensity: 0.5 });
+            const ring = new THREE.Mesh(ringGeo, ringMat);
+            group.add(ring);
+            // Triangle
+            const triShape = new THREE.Shape();
+            const s = size * 0.5;
+            triShape.moveTo(s, 0);
+            triShape.lineTo(-s * 0.6, s * 0.75);
+            triShape.lineTo(-s * 0.6, -s * 0.75);
+            triShape.closePath();
+            const triGeo = new THREE.ShapeGeometry(triShape);
+            const triMat = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.3, metalness: 0.2,
+                emissive: '#ffffff', emissiveIntensity: 0.2 });
+            const tri = new THREE.Mesh(triGeo, triMat);
+            tri.position.z = 0.02;
+            group.add(tri);
+            return group;
+        }
+        const playButtons = [];
+        for (let i = 0; i < 5; i++) {
+            const pb = createPlayButton(0.35 + Math.random() * 0.4);
+            const angle = (i / 5) * Math.PI * 2 + 1;
+            const radius = 2.8 + Math.random() * 3;
+            pb.position.set(Math.cos(angle) * radius, (Math.random() - 0.5) * 3, Math.sin(angle) * radius);
+            pb.userData = { basePos: pb.position.clone(), speed: 0.4 + Math.random() * 0.8, radius, angle };
+            mainGroup.add(pb);
+            playButtons.push(pb);
+        }
+
+        // ── Particles ──
+        const pCount = 300;
+        const pGeo = new THREE.BufferGeometry();
+        const pPositions = new Float32Array(pCount * 3);
+        for (let i = 0; i < pCount; i++) {
+            const theta = Math.random() * Math.PI * 2;
+            const phi = Math.acos(2 * Math.random() - 1);
+            const r = 2.5 + Math.random() * 6;
+            pPositions[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+            pPositions[i * 3 + 1] = r * Math.sin(phi) * Math.sin(theta);
+            pPositions[i * 3 + 2] = r * Math.cos(phi);
+        }
+        pGeo.setAttribute('position', new THREE.BufferAttribute(pPositions, 3));
+        const pMat = new THREE.PointsMaterial({
+            color: '#0080ff',
+            size: 0.02,
+            transparent: true,
+            opacity: 0.5,
+            blending: THREE.AdditiveBlending,
+            depthWrite: false,
+        });
+        const particles = new THREE.Points(pGeo, pMat);
+        mainGroup.add(particles);
+
+        // ── Ground Glow ──
+        const glowGeo = new THREE.PlaneGeometry(7, 7);
+        const glowMat = new THREE.ShaderMaterial({
+            uniforms: { uTime: { value: 0 }, uColor: { value: new THREE.Color('#0080ff') } },
+            vertexShader: `varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,
+            fragmentShader: `varying vec2 vUv;uniform float uTime;uniform vec3 uColor;void main(){float d=length(vUv-0.5)*2.0;float g=exp(-d*3.5)*0.3;g+=exp(-d*7.0)*0.12;g*=0.7+0.3*sin(uTime*1.5+d*4.0);gl_FragColor=vec4(uColor,g);}`,
+            transparent: true,
+            depthWrite: false,
+            blending: THREE.AdditiveBlending,
+        });
+        const glowPlane = new THREE.Mesh(glowGeo, glowMat);
+        glowPlane.rotation.x = -Math.PI / 2;
+        glowPlane.position.y = -3.5;
+        scene.add(glowPlane);
+
+        // ─────────────────────────────────────
+        // LENIS
+        // ─────────────────────────────────────
+        const lenis = new Lenis({
+            duration: 1.5,
+            easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+            smoothWheel: true,
+            wheelMultiplier: 0.85,
+            touchMultiplier: 1.4,
+        });
+
+        // ─────────────────────────────────────
+        // CUSTOM CURSOR
+        // ─────────────────────────────────────
+        const cursorOuter = document.getElementById('cursor-outer');
+        const cursorDot = document.getElementById('cursor-dot');
+        let mouseX = window.innerWidth / 2;
+        let mouseY = window.innerHeight / 2;
+        let cursorX = mouseX;
+        let cursorY = mouseY;
+        let isHoverLink = false;
+        let isHoverBtn = false;
+
+        document.addEventListener('mousemove', (e) => {
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+            const target = e.target;
+            isHoverLink = target.closest('a') || target.closest('.gallery-item') || target.closest('[data-cursor="link"]');
+            isHoverBtn = target.closest('.btn') || target.closest('.contact-btn') || target.closest('[data-cursor="btn"]');
+            cursorOuter.classList.toggle('hover-link', isHoverLink && !isHoverBtn);
+            cursorOuter.classList.toggle('hover-btn', isHoverBtn);
+        });
+
+        function updateCursor() {
+            cursorX += (mouseX - cursorX) * 0.15;
+            cursorY += (mouseY - cursorY) * 0.15;
+            cursorOuter.style.left = cursorX + 'px';
+            cursorOuter.style.top = cursorY + 'px';
+            cursorDot.style.left = mouseX + 'px';
+            cursorDot.style.top = mouseY + 'px';
+            requestAnimationFrame(updateCursor);
+        }
+        updateCursor();
+
+        // ─────────────────────────────────────
+        // PAGE SWITCHING
+        // ─────────────────────────────────────
+        const navLinks = document.querySelectorAll('[data-page]');
+        const pages = document.querySelectorAll('.page');
+        let currentPage = 'about';
+
+        function switchPage(name) {
+            if (currentPage === name) return;
+            currentPage = name;
+            pages.forEach(p => p.classList.remove('active'));
+            const targetPage = document.getElementById(`page-${name}`);
+            if (targetPage) targetPage.classList.add('active');
+            navLinks.forEach(l => { l.classList.remove('active');
+                if (l.dataset.page === name) l.classList.add('active'); });
+            lenis.scrollTo(0, { immediate: true });
+            ScrollTrigger.refresh();
+            // Re-observe elements on new page
+            setTimeout(() => {
+                observeElements();
+                ScrollTrigger.refresh();
+            }, 300);
+        }
+
+        navLinks.forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                switchPage(link.dataset.page);
+            });
+        });
+
+        // ─────────────────────────────────────
+        // GSAP + ScrollTrigger ANIMATIONS
+        // ─────────────────────────────────────
+        gsap.registerPlugin(ScrollTrigger);
+
+        // Hero SplitText
+        function animateHero() {
+            const heroName = document.getElementById('hero-name');
+            const heroSubtitle = document.getElementById('hero-subtitle');
+            if (!heroName || !heroSubtitle) return;
+            // Split hero name into chars
+            const text = heroName.textContent;
+            heroName.innerHTML = '';
+            text.split('').forEach(ch => {
+                const span = document.createElement('span');
+                span.className = 'char';
+                span.textContent = ch;
+                heroName.appendChild(span);
+            });
+            const chars = heroName.querySelectorAll('.char');
+            const words = heroSubtitle.querySelectorAll('.word');
+
+            const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
+            tl.to(chars, { opacity: 1, y: 0, rotateX: 0, duration: 0.7, stagger: 0.06, delay: 0.4 });
+            tl.to(words, { opacity: 1, y: 0, duration: 0.6, stagger: 0.1 }, '-=0.3');
+        }
+
+        // Stats counter
+        function setupStatsCounter() {
+            const statsRow = document.getElementById('stats-row');
+            const countEls = document.querySelectorAll('.count');
+            if (!statsRow || !countEls.length) return;
+            let animated = false;
+            ScrollTrigger.create({
+                trigger: statsRow,
+                start: 'top 80%',
+                onEnter: () => {
+                    if (animated) return;
+                    animated = true;
+                    countEls.forEach(el => {
+                        const target = parseInt(el.getAttribute('data-target'), 10);
+                        gsap.to(el, {
+                            innerText: target,
+                            duration: 2.2,
+                            snap: { innerText: 1 },
+                            ease: 'power2.out',
+                            onUpdate: function() { el.textContent = Math.round(this.targets()[0]
+                                    .innerText); },
+                        });
+                    });
+                },
+            });
+        }
+
+        // Observe cards for reveal
+        function observeElements() {
+            document.querySelectorAll('.pillar-card, .gallery-item, .reveal').forEach(el => {
+                if (el.classList.contains('visible')) return;
+                const delay = parseInt(el.getAttribute('data-delay') || '0', 10);
+                ScrollTrigger.create({
+                    trigger: el,
+                    start: 'top 88%',
+                    onEnter: () => {
+                        setTimeout(() => el.classList.add('visible'), delay);
+                    },
+                    once: true,
+                });
+            });
+        }
+
+        // ─────────────────────────────────────
+        // CASE STUDY MODAL
+        // ─────────────────────────────────────
+        const modal = document.getElementById('case-modal');
+        const modalClose = document.getElementById('modal-close');
+        const modalTitle = document.getElementById('modal-title');
+        const modalMeta = document.getElementById('modal-meta');
+        const modalBody = document.getElementById('modal-body');
+        const modalCtr = document.getElementById('modal-ctr');
+
+        const caseData = {
+            1: {
+                title: 'Gaming Thumbnail — Minecraft Creator',
+                meta: 'Client: Top Minecraft YouTuber • CTR Improvement: +34% • Views: 2.1M',
+                body: 'The challenge was to make a saturated niche feel fresh. I analyzed the top 20 competitors, identified visual patterns, and broke them. The final design used unexpected color contrasts, a focal point on the creator\'s face, and text that created curiosity gaps. The result was a thumbnail that outperformed the channel average by 34% in the first 48 hours.',
+                ctr: 'CTR: 12.8% → 17.2%',
+            },
+            2: {
+                title: 'Tech Review Thumbnail Redesign',
+                meta: 'Client: Tech Reviewer (500K subs) • CTR Improvement: +28% • Views: 890K',
+                body: 'The original thumbnails blended into the sea of generic tech reviews. I introduced a signature color palette, bold typography, and product photography that emphasized scale and detail. The redesigned thumbnail series increased the channel\'s average CTR from 6.2% to 7.9% over 30 days.',
+                ctr: 'CTR: 6.2% → 7.9%',
+            },
+            3: {
+                title: 'Lifestyle Creator Thumbnail Pack',
+                meta: 'Client: Lifestyle Vlogger • CTR Improvement: +41% • Views: 3.4M across pack',
+                body: 'This creator needed a cohesive visual identity across 5 video thumbnails. I developed a modular system with consistent framing, color grading, and typography that made the channel instantly recognizable. The pack generated 3.4M total views in the first month, a 41% increase over the previous month\'s performance.',
+                ctr: 'CTR: 5.1% → 7.2%',
+            },
+        };
+
+        const dynamicCases = {};
+        document.addEventListener('click', (e) => {
+            const item = e.target.closest('.gallery-item');
+            if (!item) return;
+            const caseId = item.getAttribute('data-case');
+            const data = dynamicCases[caseId] || caseData[caseId];
+            if (!data) return;
+            modalTitle.textContent = data.title;
+            modalMeta.textContent = data.meta;
+            modalBody.textContent = data.body;
+            modalCtr.textContent = data.ctr;
+            modal.classList.add('open');
+            lenis.stop();
+        });
+
+        modalClose.addEventListener('click', () => {
+            modal.classList.remove('open');
+            lenis.start();
+        });
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) { modal.classList.remove('open');
+                lenis.start(); }
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && modal.classList.contains('open')) { modal.classList.remove('open');
+                lenis.start(); }
+        });
+
+        // ─────────────────────────────────────
+        // BACKEND (Supabase)
+        // ─────────────────────────────────────
+        const cfg = window.SITE_CONFIG || {};
+        const sb = (cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY && window.supabase)
+            ? window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY)
+            : null;
+
+        function buildProjectCard(p) {
+            const card = document.createElement('div');
+            card.className = 'gallery-item';
+            card.setAttribute('data-case', 'db-' + p.id);
+            const img = document.createElement('img');
+            img.className = 'gi-img';
+            img.alt = p.title || 'Project';
+            img.src = p.image_url || 'https://placehold.co/600x380/0c0c14/0080ff?text=' + encodeURIComponent(p.tag || 'Project');
+            const info = document.createElement('div');
+            info.className = 'gi-info';
+            const meta = document.createElement('div');
+            meta.className = 'gi-meta';
+            const y = document.createElement('span');
+            y.textContent = p.year || '';
+            const c = document.createElement('span');
+            c.textContent = p.category || '';
+            meta.append(y, c);
+            const tag = document.createElement('span');
+            tag.className = 'gi-tag';
+            tag.textContent = p.tag || '';
+            const h = document.createElement('h4');
+            h.className = 'gi-title';
+            h.textContent = p.title || '';
+            info.append(meta, tag, h);
+            card.append(img, info);
+            return card;
+        }
+
+        async function loadProjects() {
+            if (!sb) return;
+            const { data, error } = await sb.from('projects').select('*')
+                .order('sort_order', { ascending: true }).order('created_at', { ascending: false });
+            if (error || !data || !data.length) return; // keep static cards as fallback
+            data.forEach(p => {
+                const metaParts = [];
+                if (p.client) metaParts.push('Client: ' + p.client);
+                if (p.views) metaParts.push('Views: ' + p.views);
+                dynamicCases['db-' + p.id] = {
+                    title: p.title || '',
+                    meta: metaParts.join(' • '),
+                    body: p.summary || '',
+                    ctr: (p.ctr_before && p.ctr_after) ? 'CTR: ' + p.ctr_before + ' → ' + p.ctr_after : '',
+                };
+            });
+            const workGrid = document.getElementById('gallery-grid');
+            const featGrid = document.getElementById('featured-grid');
+            if (workGrid) workGrid.replaceChildren(...data.map(buildProjectCard));
+            if (featGrid) featGrid.replaceChildren(...data.slice(0, 3).map(buildProjectCard));
+            observeElements();
+            ScrollTrigger.refresh();
+        }
+
+        const contactForm = document.getElementById('contact-form');
+        const formStatus = document.getElementById('form-status');
+        function setStatus(msg, kind) {
+            formStatus.textContent = msg;
+            formStatus.className = 'form-status' + (kind ? ' ' + kind : '');
+        }
+        if (contactForm) {
+            contactForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const f = new FormData(contactForm);
+                if (f.get('website')) return; // honeypot: bots fill this
+                const name = String(f.get('name') || '').trim();
+                const email = String(f.get('email') || '').trim();
+                const message = String(f.get('message') || '').trim();
+                const project_type = String(f.get('project_type') || '');
+                if (!name || !message || !/^\S+@\S+\.\S+$/.test(email)) {
+                    setStatus('Please fill in your name, a valid email and a message.', 'err');
+                    return;
+                }
+                if (!sb) {
+                    setStatus('Contact form is not connected yet. Please DM on Instagram.', 'err');
+                    return;
+                }
+                let last = 0;
+                try { last = Number(localStorage.getItem('lastMsgAt') || 0); } catch (_) {}
+                if (Date.now() - last < 30000) {
+                    setStatus('Please wait a few seconds before sending another message.', 'err');
+                    return;
+                }
+                const btn = contactForm.querySelector('button[type="submit"]');
+                btn.disabled = true;
+                setStatus('Sending...', '');
+                const { error } = await sb.from('messages').insert({ name, email, project_type, message });
+                btn.disabled = false;
+                if (error) {
+                    setStatus('Something went wrong. Please try again or DM on Instagram.', 'err');
+                    return;
+                }
+                try { localStorage.setItem('lastMsgAt', String(Date.now())); } catch (_) {}
+                contactForm.reset();
+                setStatus('Thanks! Your message has been sent. I will reply soon.', 'ok');
+            });
+        }
+
+        // ─────────────────────────────────────
+        // RENDER LOOP
+        // ─────────────────────────────────────
+        const clock = new THREE.Clock();
+        let targetCamX = 0;
+        let targetCamY = 0.4;
+
+        document.addEventListener('mousemove', (e) => {
+            targetCamX = (e.clientX / window.innerWidth - 0.5) * 1.5;
+            targetCamY = 0.4 + (e.clientY / window.innerHeight - 0.5) * 0.8;
+        });
+
+        function animate(timestamp) {
+            requestAnimationFrame(animate);
+            const dt = Math.min(clock.getDelta(), 0.1);
+            const elapsed = timestamp * 0.001;
+            lenis.raf(timestamp);
+
+            // Smooth camera follow
+            camera.position.x += (targetCamX - camera.position.x) * 0.03;
+            camera.position.y += (targetCamY - camera.position.y) * 0.03;
+            camera.lookAt(0, 0.1, 0);
+
+            // Rotate main group slowly
+            mainGroup.rotation.y += dt * 0.1;
+            mainGroup.position.y = Math.sin(elapsed * 0.4) * 0.2;
+
+            // Animate frames
+            frames.forEach(f => {
+                f.rotation.z += dt * f.userData.speed * 0.2;
+                f.rotation.x += dt * f.userData.speed * 0.15;
+            });
+
+            // Animate play buttons
+            playButtons.forEach(pb => {
+                pb.rotation.z += dt * pb.userData.speed * 0.3;
+            });
+
+            // Particles
+            particles.rotation.y += dt * 0.03;
+            particles.rotation.x += dt * 0.02;
+
+            // Glow
+            glowMat.uniforms.uTime.value = elapsed;
+
+            // Pulse rim lights
+            rimBlue.intensity = 22 + Math.sin(elapsed * 1.6) * 5;
+            rimBlue2.intensity = 12 + Math.cos(elapsed * 2.0) * 4;
+
+            renderer.render(scene, camera);
+        }
+
+        // ─────────────────────────────────────
+        // RESIZE
+        // ─────────────────────────────────────
+        window.addEventListener('resize', () => {
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            ScrollTrigger.refresh();
+        });
+
+        // ─────────────────────────────────────
+        // INIT
+        // ─────────────────────────────────────
+        function init() {
+            animateHero();
+            setupStatsCounter();
+            observeElements();
+            loadProjects();
+            ScrollTrigger.refresh();
+            requestAnimationFrame(animate);
+            console.log('%c🎬 Junaid Portfolio %c| %cCinematic Edition Ready',
+                'color:#0080ff;font-size:1.3em;', '', 'color:#ffffff;font-weight:bold;');
+            console.log('%c✨ Custom 3D thumbnail frames • GSAP ScrollTrigger • Lenis • SplitText • Bloom • Magnetic cursor',
+                'color:#909098;');
+        }
+        init();
+    </script>
+</body>
+</html>

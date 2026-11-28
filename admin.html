@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Admin — Genius Junaid</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#050508; --card:#0c0c14; --line:rgba(255,255,255,.08); --text:#f0f0f2; --muted:#909098; --blue:#0080ff; --red:#ff6b6b; --green:#00ff88; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:'Sora',sans-serif; background:var(--bg); color:var(--text); line-height:1.5; min-height:100vh; }
+  .wrap { max-width:1000px; margin:0 auto; padding:2rem 1.2rem 4rem; }
+  h1 { font-size:1.4rem; font-weight:800; letter-spacing:-.02em; }
+  h2 { font-size:1.1rem; margin-bottom:1rem; }
+  .top { display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem; gap:1rem; flex-wrap:wrap; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:6px; padding:1.4rem; margin-bottom:1.5rem; }
+  label { display:block; font-size:.7rem; letter-spacing:.15em; text-transform:uppercase; color:var(--muted); margin-bottom:.35rem; }
+  input, textarea, select { width:100%; font-family:inherit; font-size:.9rem; color:var(--text); background:#08080f; border:1px solid var(--line); border-radius:4px; padding:.7rem .8rem; outline:none; }
+  input:focus, textarea:focus { border-color:var(--blue); }
+  textarea { min-height:100px; resize:vertical; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:1rem; margin-bottom:1rem; }
+  button { font-family:inherit; font-weight:600; font-size:.8rem; border-radius:4px; padding:.7rem 1.2rem; border:1px solid var(--blue); background:var(--blue); color:#fff; cursor:pointer; }
+  button.ghost { background:transparent; color:var(--blue); }
+  button.danger { background:transparent; border-color:var(--red); color:var(--red); }
+  button:disabled { opacity:.5; cursor:default; }
+  .tabs { display:flex; gap:.6rem; margin-bottom:1.5rem; }
+  .tabs button { background:transparent; color:var(--muted); border-color:var(--line); }
+  .tabs button.on { color:#fff; border-color:var(--blue); background:rgba(0,128,255,.15); }
+  .row { display:flex; gap:1rem; align-items:center; padding:.9rem 0; border-top:1px solid var(--line); }
+  .row img { width:90px; height:56px; object-fit:cover; border-radius:3px; background:#08080f; flex:none; }
+  .row .grow { flex:1; min-width:0; }
+  .row .t { font-weight:600; }
+  .row .s { font-size:.78rem; color:var(--muted); }
+  .actions { display:flex; gap:.5rem; flex:none; }
+  .msg { padding:1rem 0; border-top:1px solid var(--line); }
+  .msg.unread .t::before { content:''; display:inline-block; width:8px; height:8px; background:var(--blue); border-radius:50%; margin-right:.5rem; }
+  .msg .body { white-space:pre-wrap; margin:.5rem 0 .8rem; font-size:.9rem; }
+  .status { min-height:1.3em; font-size:.85rem; margin-top:.8rem; color:var(--muted); }
+  .status.ok { color:var(--green); } .status.err { color:var(--red); }
+  .hidden { display:none !important; }
+  #login { max-width:380px; margin:12vh auto 0; }
+  #login .card > * + * { margin-top:1rem; }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <!-- LOGIN -->
+  <div id="login" class="hidden">
+    <h1 style="text-align:center;margin-bottom:1.2rem;">Admin Login</h1>
+    <form class="card" id="login-form">
+      <div><label>Email</label><input type="email" id="l-email" required autocomplete="username"></div>
+      <div><label>Password</label><input type="password" id="l-pass" required autocomplete="current-password"></div>
+      <button type="submit" style="width:100%">Log in</button>
+      <p class="status" id="login-status"></p>
+    </form>
+  </div>
+
+  <!-- APP -->
+  <div id="app" class="hidden">
+    <div class="top">
+      <h1>GENIUS JUNAID — Admin</h1>
+      <div><span id="who" style="color:var(--muted);font-size:.8rem;margin-right:1rem;"></span><button class="ghost" id="logout">Log out</button></div>
+    </div>
+    <div class="tabs">
+      <button id="tab-projects" class="on">Projects</button>
+      <button id="tab-messages">Messages <span id="unread"></span></button>
+    </div>
+
+    <!-- PROJECTS -->
+    <section id="sec-projects">
+      <form class="card" id="p-form">
+        <h2 id="p-form-title">Add project</h2>
+        <div class="grid">
+          <div><label>Title *</label><input id="p-title" required maxlength="150"></div>
+          <div><label>Tag (e.g. Gaming)</label><input id="p-tag" maxlength="40"></div>
+          <div><label>Category</label><input id="p-category" maxlength="60" placeholder="Thumbnail Design"></div>
+          <div><label>Year</label><input id="p-year" maxlength="10" placeholder="2026"></div>
+          <div><label>Client</label><input id="p-client" maxlength="100"></div>
+          <div><label>Views</label><input id="p-views" maxlength="30" placeholder="2.1M"></div>
+          <div><label>CTR before</label><input id="p-ctrb" maxlength="20" placeholder="6.2%"></div>
+          <div><label>CTR after</label><input id="p-ctra" maxlength="20" placeholder="7.9%"></div>
+          <div><label>Sort order (small = first)</label><input id="p-sort" type="number" value="0"></div>
+        </div>
+        <div style="margin-bottom:1rem"><label>Summary (shown in the popup)</label><textarea id="p-summary" maxlength="3000"></textarea></div>
+        <div class="grid">
+          <div><label>Upload image</label><input id="p-file" type="file" accept="image/*"></div>
+          <div><label>...or image URL</label><input id="p-url" placeholder="https://..."></div>
+        </div>
+        <div style="display:flex;gap:.6rem;">
+          <button type="submit" id="p-save">Save project</button>
+          <button type="button" class="ghost hidden" id="p-cancel">Cancel edit</button>
+        </div>
+        <p class="status" id="p-status"></p>
+      </form>
+      <div class="card"><h2>Your projects</h2><div id="p-list"></div></div>
+    </section>
+
+    <!-- MESSAGES -->
+    <section id="sec-messages" class="hidden">
+      <div class="card"><h2>Messages from the Contact form</h2><div id="m-list"></div></div>
+    </section>
+  </div>
+
+  <p class="status err" id="fatal"></p>
+</div>
+
+<script src="site-config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const cfg = window.SITE_CONFIG || {};
+  if (!cfg.SUPABASE_URL || !cfg.SUPABASE_ANON_KEY || !window.supabase) {
+    $('fatal').textContent = 'Supabase is not configured. Fill in site-config.js first.';
+    return;
+  }
+  const sb = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
+  let editId = null;
+  let editImage = '';
+
+  function status(el, msg, kind) { el.textContent = msg; el.className = 'status' + (kind ? ' ' + kind : ''); }
+  function el(tag, props, ...kids) {
+    const n = document.createElement(tag);
+    Object.assign(n, props || {});
+    kids.forEach(k => n.append(k));
+    return n;
+  }
+
+  // ── Auth ──
+  async function render(session) {
+    $('login').classList.toggle('hidden', !!session);
+    $('app').classList.toggle('hidden', !session);
+    if (session) {
+      $('who').textContent = session.user.email;
+      loadProjects();
+      loadMessages();
+    }
+  }
+  $('login-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    status($('login-status'), 'Logging in...');
+    const { error } = await sb.auth.signInWithPassword({ email: $('l-email').value.trim(), password: $('l-pass').value });
+    if (error) status($('login-status'), error.message, 'err');
+  });
+  $('logout').addEventListener('click', () => sb.auth.signOut());
+  sb.auth.onAuthStateChange((_e, session) => render(session));
+  sb.auth.getSession().then(({ data }) => render(data.session));
+
+  // ── Tabs ──
+  $('tab-projects').onclick = () => { $('sec-projects').classList.remove('hidden'); $('sec-messages').classList.add('hidden'); $('tab-projects').classList.add('on'); $('tab-messages').classList.remove('on'); };
+  $('tab-messages').onclick = () => { $('sec-messages').classList.remove('hidden'); $('sec-projects').classList.add('hidden'); $('tab-messages').classList.add('on'); $('tab-projects').classList.remove('on'); };
+
+  // ── Projects ──
+  const F = { title:'p-title', tag:'p-tag', category:'p-category', year:'p-year', client:'p-client', views:'p-views', ctr_before:'p-ctrb', ctr_after:'p-ctra', summary:'p-summary' };
+
+  function resetForm() {
+    editId = null; editImage = '';
+    $('p-form').reset();
+    $('p-sort').value = 0;
+    $('p-form-title').textContent = 'Add project';
+    $('p-cancel').classList.add('hidden');
+  }
+  $('p-cancel').onclick = resetForm;
+
+  async function loadProjects() {
+    const { data, error } = await sb.from('projects').select('*').order('sort_order').order('created_at', { ascending: false });
+    const list = $('p-list');
+    list.replaceChildren();
+    if (error) { list.append(el('p', { className: 'status err', textContent: error.message })); return; }
+    if (!data.length) { list.append(el('p', { className: 'status', textContent: 'No projects yet. Add your first one above. Until you do, the website shows its default sample cards.' })); return; }
+    data.forEach(p => {
+      const img = el('img', { alt: '' }); if (p.image_url) img.src = p.image_url;
+      const info = el('div', { className: 'grow' },
+        el('div', { className: 't', textContent: p.title }),
+        el('div', { className: 's', textContent: [p.tag, p.category, p.year].filter(Boolean).join(' • ') }));
+      const edit = el('button', { className: 'ghost', textContent: 'Edit' });
+      edit.onclick = () => {
+        editId = p.id; editImage = p.image_url || '';
+        Object.entries(F).forEach(([k, id]) => { $(id).value = p[k] || ''; });
+        $('p-sort').value = p.sort_order || 0;
+        $('p-url').value = p.image_url || '';
+        $('p-file').value = '';
+        $('p-form-title').textContent = 'Edit project';
+        $('p-cancel').classList.remove('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      };
+      const del = el('button', { className: 'danger', textContent: 'Delete' });
+      del.onclick = async () => {
+        if (!confirm('Delete "' + p.title + '"?')) return;
+        const { error } = await sb.from('projects').delete().eq('id', p.id);
+        if (error) alert(error.message); else loadProjects();
+      };
+      list.append(el('div', { className: 'row' }, img, info, el('div', { className: 'actions' }, edit, del)));
+    });
+  }
+
+  $('p-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = $('p-save'); btn.disabled = true;
+    status($('p-status'), 'Saving...');
+    try {
+      let image_url = $('p-url').value.trim() || editImage;
+      const file = $('p-file').files[0];
+      if (file) {
+        const path = Date.now() + '-' + file.name.replace(/[^a-z0-9.\-_]/gi, '_');
+        const up = await sb.storage.from('project-images').upload(path, file, { cacheControl: '31536000' });
+        if (up.error) throw up.error;
+        image_url = sb.storage.from('project-images').getPublicUrl(path).data.publicUrl;
+      }
+      const row = { image_url: image_url || null, sort_order: parseInt($('p-sort').value, 10) || 0 };
+      Object.entries(F).forEach(([k, id]) => { row[k] = $(id).value.trim() || null; });
+      const res = editId
+        ? await sb.from('projects').update(row).eq('id', editId)
+        : await sb.from('projects').insert(row);
+      if (res.error) throw res.error;
+      status($('p-status'), 'Saved!', 'ok');
+      resetForm();
+      loadProjects();
+    } catch (err) {
+      status($('p-status'), err.message || 'Could not save.', 'err');
+    }
+    btn.disabled = false;
+  });
+
+  // ── Messages ──
+  async function loadMessages() {
+    const { data, error } = await sb.from('messages').select('*').order('created_at', { ascending: false });
+    const list = $('m-list');
+    list.replaceChildren();
+    if (error) { list.append(el('p', { className: 'status err', textContent: error.message })); return; }
+    const unread = data.filter(m => !m.is_read).length;
+    $('unread').textContent = unread ? '(' + unread + ')' : '';
+    if (!data.length) { list.append(el('p', { className: 'status', textContent: 'No messages yet.' })); return; }
+    data.forEach(m => {
+      const when = new Date(m.created_at).toLocaleString();
+      const mail = el('a', { href: 'mailto:' + encodeURIComponent(m.email) + '?subject=' + encodeURIComponent('Re: ' + (m.project_type || 'your message')), textContent: m.email, style: 'color:var(--blue)' });
+      const head = el('div', { className: 't' }, m.name + ' — ');
+      head.append(mail);
+      const sub = el('div', { className: 's', textContent: (m.project_type || '') + ' • ' + when });
+      const body = el('div', { className: 'body', textContent: m.message });
+      const read = el('button', { className: 'ghost', textContent: m.is_read ? 'Mark unread' : 'Mark read' });
+      read.onclick = async () => { await sb.from('messages').update({ is_read: !m.is_read }).eq('id', m.id); loadMessages(); };
+      const del = el('button', { className: 'danger', textContent: 'Delete' });
+      del.onclick = async () => { if (confirm('Delete this message?')) { await sb.from('messages').delete().eq('id', m.id); loadMessages(); } };
+      list.append(el('div', { className: 'msg' + (m.is_read ? '' : ' unread') }, head, sub, body, el('div', { className: 'actions' }, read, del)));
+    });
+  }
+})();
+</script>
+</body>
+</html>
