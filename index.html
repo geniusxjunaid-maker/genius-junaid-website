@@ -1149,7 +1149,7 @@
         :root[data-theme="light"] .hero-subtitle { color: #4a4a58; }
 
         /* ── New hero ── */
-        :root { --h1-a: #ffffff; --h1-b: #b4b4c2; --glow-op: 0.5; }
+        :root { --h1-a: #ffffff; --h1-b: #b4b4c2; --glow-op: 0.42; }
         :root[data-theme="light"] { --h1-a: #0a0a12; --h1-b: #4a4a5c; --glow-op: 0.28; }
         .hero-section {
             height: auto;
@@ -1298,7 +1298,7 @@
             top: 50%;
             transform: translate(-50%, -50%);
             border-radius: 50%;
-            background: radial-gradient(circle, rgba(3, 103, 255, 0.55) 0%, rgba(3, 103, 255, 0.18) 45%, transparent 70%);
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0.16) 45%, transparent 70%);
             filter: blur(30px);
             opacity: var(--glow-op);
             pointer-events: none;
@@ -1313,7 +1313,7 @@
             width: auto;
             max-width: 100%;
             object-fit: contain;
-            filter: drop-shadow(0 30px 60px rgba(0, 60, 200, 0.45));
+            filter: drop-shadow(0 30px 60px rgba(255, 255, 255, 0.22));
             user-select: none;
             -webkit-user-drag: none;
         }
@@ -1459,6 +1459,7 @@
                     <img class="hero-head" src="assets/hero-head.webp" alt="Genius Junaid" width="832" height="1200" decoding="async">
                 </div></div>
             </div>
+            <div class="scroll-indicator">Scroll to explore</div>
         </section>
         <div class="content-wrap">
             <section class="stats-row" id="stats-row">
