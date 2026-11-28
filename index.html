@@ -1027,6 +1027,105 @@
         .form-status.err { color: #ff6b6b; }
         @media (max-width: 768px) { .contact-form .row2 { grid-template-columns: 1fr; } }
 
+        /* ── Contact page: hero + Cal.com booking ── */
+        .contact-hero {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 9rem 2rem 3rem;
+            text-align: center;
+        }
+        .contact-hero .contact-cta {
+            font-size: clamp(2.4rem, 6vw, 5rem);
+            line-height: 1.02;
+            margin-bottom: 1.2rem;
+        }
+        .contact-hero .contact-sub { margin-bottom: 1.6rem; }
+        .contact-lead {
+            max-width: 560px;
+            margin: 0 auto 1.8rem;
+            font-size: 0.95rem;
+            line-height: 1.8;
+            color: var(--text-muted);
+        }
+        .contact-links {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 0.8rem 2rem;
+        }
+        .contact-links a {
+            font-family: var(--font);
+            font-weight: 600;
+            font-size: 0.7rem;
+            letter-spacing: 0.22em;
+            text-transform: uppercase;
+            color: var(--white);
+            text-decoration: none;
+            padding-bottom: 4px;
+            border-bottom: 1px solid var(--border-subtle);
+            transition: color 0.3s ease, border-color 0.3s ease;
+        }
+        .contact-links a:hover { color: var(--electric); border-color: var(--electric); }
+        .cal-section {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 3rem 2rem 4rem;
+        }
+        .cal-head { text-align: center; margin-bottom: 2rem; }
+        .cal-title {
+            font-family: var(--font);
+            font-weight: 700;
+            font-size: clamp(1.7rem, 4vw, 2.8rem);
+            letter-spacing: -0.03em;
+            line-height: 1.1;
+            color: var(--white);
+        }
+        .cal-card {
+            position: relative;
+            width: 100%;
+            background: var(--card-bg);
+            border: 1px solid var(--border-subtle);
+            border-radius: 6px;
+            padding: 1rem;
+            overflow: hidden;
+            box-shadow: 0 0 90px rgba(0, 128, 255, 0.07), 0 30px 70px rgba(0, 0, 0, 0.3);
+        }
+        .cal-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--electric), transparent);
+        }
+        .cal-inline {
+            width: 100%;
+            min-height: 680px;
+            overflow: visible;
+        }
+        .cal-fallback {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            pointer-events: none;
+        }
+        .cal-inline:not(:empty) + .cal-fallback { display: none; }
+        #page-contact .contact-section { padding-top: 4rem; }
+        .contact-cta.alt { font-size: clamp(1.8rem, 4vw, 2.8rem); margin-bottom: 2rem; }
+        @media (max-width: 768px) {
+            .contact-hero { padding: 8rem 1.2rem 2rem; }
+            .cal-section { padding: 2rem 0.8rem 3rem; }
+            .cal-card { padding: 0.4rem; }
+            .cal-inline { min-height: 620px; }
+        }
+
         /* ── Responsive ── */
         @media (max-width: 768px) {
             .hero-name {
@@ -1263,10 +1362,31 @@
 
     <!-- ═══════════════ CONTACT PAGE ═══════════════ -->
     <div class="page" id="page-contact">
-        <div class="contact-section">
+        <section class="contact-hero">
             <p class="section-label">Get In Touch</p>
             <h2 class="contact-cta">Let's Build Something<br>Unforgettable</h2>
             <p class="contact-sub"><span class="live-dot"></span> Currently available for new projects</p>
+            <p class="contact-lead">Starting a new channel or just exploring ideas? Book a free call below, or send me a message and I will get back to you.</p>
+            <div class="contact-links">
+                <a href="mailto:geniusxjunaid@gmail.com">geniusxjunaid@gmail.com</a>
+                <a href="https://www.instagram.com/geniusxjunaid/" target="_blank" rel="noopener">Instagram</a>
+                <a href="https://www.linkedin.com/in/geniusxjunaid/" target="_blank" rel="noopener">LinkedIn</a>
+                <a href="https://x.com/geniusxjunaid" target="_blank" rel="noopener">X / Twitter</a>
+            </div>
+        </section>
+        <section class="cal-section" id="book-call">
+            <div class="cal-head">
+                <p class="section-label">Book A Call</p>
+                <h2 class="cal-title">Pick a time that works for you</h2>
+            </div>
+            <div class="cal-card">
+                <div id="my-cal-inline-project-discussion" class="cal-inline"></div>
+                <p class="cal-fallback">Loading calendar...</p>
+            </div>
+        </section>
+        <div class="contact-section">
+            <p class="section-label">Prefer To Write?</p>
+            <h2 class="contact-cta alt">Send me a message</h2>
             <form class="contact-form" id="contact-form" novalidate>
                 <div class="row2">
                     <input type="text" name="name" placeholder="Your name" maxlength="100" required>
@@ -1322,6 +1442,78 @@
     </script>
     <script type="importmap">
         { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
+    </script>
+
+    <!-- Cal.com inline booking embed (loaded once, the first time the Contact page opens) -->
+    <script type="text/javascript">
+    (function () {
+        var calTheme = function () {
+            return document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
+        };
+        var brand = { light: { "cal-brand": "#0080ff" }, dark: { "cal-brand": "#0080ff" } };
+        window.initCalEmbed = function () {
+            if (window.__calEmbedStarted) return;
+            window.__calEmbedStarted = true;
+
+            (function (C, A, L) {
+              let p = function (a, ar) { a.q.push(ar); };
+              let d = C.document;
+              C.Cal = C.Cal || function () {
+                let cal = C.Cal;
+                let ar = arguments;
+                if (!cal.loaded) {
+                  cal.ns = {};
+                  cal.q = cal.q || [];
+                  d.head.appendChild(d.createElement("script")).src = A;
+                  cal.loaded = true;
+                }
+                if (ar[0] === L) {
+                  const api = function () { p(api, arguments); };
+                  const namespace = ar[1];
+                  api.q = api.q || [];
+                  if (typeof namespace === "string") {
+                    cal.ns[namespace] = cal.ns[namespace] || api;
+                    p(cal.ns[namespace], ar);
+                    p(cal, ["initNamespace", namespace]);
+                  } else p(cal, ar);
+                  return;
+                }
+                p(cal, ar);
+              };
+            })(window, "https://app.cal.com/embed/embed.js", "init");
+
+            Cal("init", "project-discussion", {
+              origin: "https://app.cal.com"
+            });
+
+            Cal.ns["project-discussion"]("inline", {
+              elementOrSelector: "#my-cal-inline-project-discussion",
+              config: {
+                layout: "month_view",
+                useSlotsViewOnSmallScreen: "true",
+                theme: calTheme()
+              },
+              calLink: "genius-junaid/project-discussion"
+            });
+
+            Cal.ns["project-discussion"]("ui", {
+              hideEventTypeDetails: false,
+              layout: "month_view",
+              theme: calTheme(),
+              cssVarsPerTheme: brand
+            });
+        };
+        // keep the calendar in sync with the site's day / night switch
+        window.updateCalTheme = function () {
+            if (!window.__calEmbedStarted || !window.Cal || !Cal.ns || !Cal.ns["project-discussion"]) return;
+            Cal.ns["project-discussion"]("ui", {
+                hideEventTypeDetails: false,
+                layout: "month_view",
+                theme: calTheme(),
+                cssVarsPerTheme: brand
+            });
+        };
+    })();
     </script>
 
     <script type="module">
@@ -1561,6 +1753,7 @@
             pages.forEach(p => p.classList.remove('active'));
             const targetPage = document.getElementById(`page-${name}`);
             if (targetPage) targetPage.classList.add('active');
+            if (name === 'contact' && window.initCalEmbed) window.initCalEmbed();
             navLinks.forEach(l => { l.classList.remove('active');
                 if (l.dataset.page === name) l.classList.add('active'); });
             lenis.scrollTo(0, { immediate: true });
@@ -1727,6 +1920,7 @@
             pMat.opacity = light ? 0.8 : 0.5;
             pMat.color.set(light ? '#0055cc' : '#0080ff');
             pMat.needsUpdate = true;
+            if (window.updateCalTheme) window.updateCalTheme();
         }
         applyTheme(rootEl.getAttribute('data-theme') === 'light' ? 'light' : 'dark');
         themeBtn.addEventListener('click', () => applyTheme(rootEl.getAttribute('data-theme') === 'light' ? 'dark' : 'light'));
