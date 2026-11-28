@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>try{var t=localStorage.getItem("theme");document.documentElement.setAttribute("data-theme",t==="light"?"light":"dark")}catch(e){document.documentElement.setAttribute("data-theme","dark")}</script>
     <title>Junaid — Thumbnail Designer</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -21,6 +22,32 @@
             --font: 'Sora', sans-serif;
             --cursor-size: 28px;
             --cursor-dot: 6px;
+            --nav-bg: rgba(10, 10, 18, 0.65);
+            --nav-border: rgba(255, 255, 255, 0.08);
+            --vignette: rgba(5, 5, 8, 0.85);
+            --overlay: rgba(5, 5, 8, 0.92);
+            --ghost: rgba(255, 255, 255, 0.015);
+            --cta-bg: #fafafa;
+            --cta-text: #0a0a0a;
+            --logo: #0367ff;
+            --logo-hover: #ffffff;
+        }
+        :root[data-theme="light"] {
+            --bg: #f4f4f7;
+            --white: #0a0a12;
+            --white-soft: #1d1d26;
+            --text-muted: #5b5b68;
+            --card-bg: #ffffff;
+            --border-subtle: rgba(0, 0, 0, 0.09);
+            --electric-glow: rgba(0, 128, 255, 0.28);
+            --nav-bg: rgba(255, 255, 255, 0.75);
+            --nav-border: rgba(0, 0, 0, 0.09);
+            --vignette: rgba(244, 244, 247, 0.7);
+            --overlay: rgba(244, 244, 247, 0.92);
+            --ghost: rgba(0, 0, 0, 0.04);
+            --cta-bg: #0a0a12;
+            --cta-text: #ffffff;
+            --logo-hover: #0a0a12;
         }
 
         * {
@@ -107,7 +134,7 @@
             inset: 0;
             pointer-events: none;
             z-index: 9996;
-            background: radial-gradient(ellipse at center, transparent 50%, rgba(5, 5, 8, 0.85) 100%);
+            background: radial-gradient(ellipse at center, transparent 50%, var(--vignette) 100%);
         }
 
         /* ── 3D Canvas ── */
@@ -133,11 +160,11 @@
             z-index: 100;
             display: flex;
             gap: 2.5rem;
-            background: rgba(10, 10, 18, 0.65);
+            background: var(--nav-bg);
             backdrop-filter: blur(20px);
             padding: 0 2.5rem;
             border-radius: 50px;
-            border: 1px solid rgba(255, 255, 255, 0.08);
+            border: 1px solid var(--nav-border);
         }
         .nav a {
             font-family: var(--font);
@@ -176,23 +203,83 @@
             display: flex;
             align-items: center;
             z-index: 101;
-            font-family: var(--font);
-            font-weight: 800;
-            font-size: 1.7rem;
-            letter-spacing: -0.03em;
-            line-height: 1;
-            color: var(--white);
-            text-transform: uppercase;
+            color: var(--logo);
             text-decoration: none;
-            white-space: nowrap;
+            transition: color 0.35s ease;
+        }
+        .logo svg {
+            height: 3rem;
+            width: auto;
+            display: block;
+            fill: currentColor;
+        }
+        .logo:hover { color: var(--logo-hover); }
+        .theme-toggle {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 2.1rem;
+            height: 2.1rem;
+            border-radius: 50%;
+            border: 1px solid var(--nav-border);
+            background: transparent;
+            color: var(--text-muted);
+            transition: color 0.3s ease, border-color 0.3s ease, background 0.3s ease;
+            flex: none;
+        }
+        .theme-toggle:hover { color: var(--white); border-color: var(--electric); background: rgba(0, 128, 255, 0.12); }
+        .theme-toggle svg { width: 1.05rem; height: 1.05rem; }
+        .theme-toggle .moon { display: none; }
+        :root[data-theme="light"] .theme-toggle .sun { display: none; }
+        :root[data-theme="light"] .theme-toggle .moon { display: block; }
+        .contact-mail { margin-top: 1.6rem; font-size: 0.9rem; color: var(--text-muted); }
+        .contact-mail a { color: var(--electric); text-decoration: none; }
+        .contact-mail a:hover { text-decoration: underline; }
+
+        /* ── FAQ ── */
+        .faq-list { max-width: 860px; margin: 0 auto; border-top: 1px solid var(--border-subtle); }
+        .faq-item { border-bottom: 1px solid var(--border-subtle); }
+        .faq-item summary {
+            list-style: none;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1.5rem;
+            padding: 1.6rem 0.5rem;
+            font-family: var(--font);
+            font-weight: 600;
+            font-size: clamp(1rem, 2.2vw, 1.25rem);
+            letter-spacing: -0.01em;
+            color: var(--white);
+            cursor: none;
+            transition: color 0.3s ease;
+        }
+        .faq-item summary::-webkit-details-marker { display: none; }
+        .faq-item summary::after {
+            content: '+';
+            flex: none;
+            font-weight: 400;
+            font-size: 1.6rem;
+            line-height: 1;
+            color: var(--electric);
+            transition: transform 0.3s ease;
+        }
+        .faq-item[open] summary::after { transform: rotate(45deg); }
+        .faq-item summary:hover { color: var(--electric); }
+        .faq-item p {
+            padding: 0 0.5rem 1.7rem;
+            max-width: 720px;
+            font-size: 0.92rem;
+            line-height: 1.8;
+            color: var(--text-muted);
         }
         .nav { align-items: center; }
         .nav a.nav-cta {
             display: inline-flex;
             align-items: center;
             gap: 0.5rem;
-            background: #fafafa;
-            color: #0a0a0a;
+            background: var(--cta-bg);
+            color: var(--cta-text);
             font-weight: 600;
             font-size: 0.7rem;
             letter-spacing: 0.18em;
@@ -460,7 +547,7 @@
             position: absolute;
             top: -15px;
             right: 12px;
-            color: rgba(255, 255, 255, 0.015);
+            color: var(--ghost);
             line-height: 1;
             pointer-events: none;
         }
@@ -525,7 +612,7 @@
             position: fixed;
             inset: 0;
             z-index: 2000;
-            background: rgba(5, 5, 8, 0.92);
+            background: var(--overlay);
             backdrop-filter: blur(16px);
             display: flex;
             align-items: center;
@@ -958,8 +1045,8 @@
                 top: 0.8rem;
                 left: 0.8rem;
                 height: 2.9rem;
-                font-size: 1rem;
             }
+            .logo svg { height: 2.3rem; }
             .nav a.nav-cta {
                 padding: 0.4rem 0.8rem;
                 margin-right: -0.7rem;
@@ -1023,9 +1110,13 @@
     <nav class="nav">
         <a href="#" data-page="about" class="active">About</a>
         <a href="#" data-page="work">Work</a>
+        <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Switch day / night mode" title="Day / Night mode" data-cursor="link">
+            <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+            <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        </button>
         <a href="#" class="nav-cta" data-page="contact" data-cursor="link">Lets Talk <span class="arrow">&rarr;</span></a>
     </nav>
-    <a href="#" class="logo" data-page="about" data-cursor="link">GENIUS JUNAID</a>
+    <a href="#" class="logo" data-page="about" data-cursor="link" aria-label="Genius Junaid" title="Genius Junaid"><svg viewBox="0 0 1473 408" role="img" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M 764 123 L 761 121 L 746 121 L 745 122 L 733 123 L 731 125 L 728 125 L 725 127 L 723 127 L 721 129 L 713 133 L 709 137 L 709 138 L 706 141 L 706 143 L 703 148 L 703 159 L 704 160 L 704 163 L 708 171 L 712 176 L 713 179 L 737 202 L 737 203 L 742 208 L 742 209 L 746 214 L 745 218 L 741 222 L 733 227 L 729 227 L 726 229 L 719 229 L 718 230 L 695 230 L 694 229 L 688 229 L 683 225 L 689 218 L 689 212 L 688 210 L 686 209 L 682 209 L 681 210 L 674 224 L 672 222 L 661 221 L 654 215 L 653 211 L 652 210 L 652 204 L 654 201 L 654 197 L 659 187 L 660 182 L 664 175 L 664 173 L 666 171 L 666 168 L 669 163 L 669 161 L 671 158 L 672 153 L 675 148 L 675 144 L 674 142 L 672 142 L 671 141 L 670 142 L 668 142 L 668 143 L 666 144 L 658 152 L 657 152 L 657 153 L 655 154 L 654 156 L 653 156 L 647 162 L 646 162 L 646 163 L 640 169 L 639 169 L 634 174 L 633 174 L 633 175 L 631 176 L 631 177 L 629 178 L 628 180 L 627 180 L 616 190 L 611 193 L 610 195 L 605 198 L 601 202 L 595 205 L 591 209 L 571 219 L 561 219 L 559 217 L 558 215 L 558 203 L 560 199 L 560 195 L 561 194 L 561 192 L 563 189 L 563 187 L 567 179 L 567 176 L 570 171 L 570 169 L 573 164 L 573 162 L 575 158 L 577 156 L 577 154 L 574 150 L 573 151 L 572 150 L 571 151 L 569 151 L 566 154 L 565 154 L 551 168 L 550 168 L 545 173 L 544 173 L 531 185 L 526 188 L 525 190 L 517 195 L 514 198 L 512 198 L 507 202 L 501 205 L 498 205 L 496 207 L 494 207 L 490 209 L 486 209 L 485 210 L 477 210 L 475 208 L 472 207 L 469 203 L 469 200 L 468 199 L 470 187 L 473 180 L 474 174 L 476 171 L 477 163 L 478 162 L 478 157 L 476 154 L 474 154 L 465 159 L 464 161 L 463 161 L 449 174 L 448 174 L 448 175 L 434 188 L 433 188 L 432 190 L 427 193 L 426 195 L 421 198 L 409 208 L 408 208 L 400 214 L 397 215 L 395 217 L 393 217 L 387 220 L 380 220 L 377 217 L 377 211 L 378 210 L 378 208 L 379 207 L 379 203 L 381 201 L 381 197 L 384 191 L 384 189 L 386 186 L 386 183 L 389 177 L 390 171 L 391 170 L 391 167 L 392 166 L 391 165 L 392 164 L 392 157 L 391 156 L 391 154 L 385 149 L 375 149 L 372 151 L 367 152 L 365 154 L 355 159 L 352 162 L 348 164 L 343 169 L 342 169 L 329 181 L 328 181 L 328 182 L 326 183 L 326 184 L 324 185 L 305 205 L 304 204 L 305 202 L 305 199 L 306 198 L 306 196 L 307 195 L 307 193 L 308 192 L 308 190 L 311 183 L 312 177 L 317 167 L 316 166 L 316 164 L 314 163 L 311 163 L 309 164 L 309 165 L 307 166 L 306 168 L 304 169 L 297 176 L 296 176 L 295 178 L 290 181 L 286 185 L 283 186 L 283 187 L 278 191 L 277 191 L 275 193 L 273 193 L 273 194 L 269 197 L 261 201 L 256 205 L 254 205 L 247 210 L 245 210 L 238 214 L 232 215 L 230 217 L 227 217 L 223 219 L 218 219 L 217 220 L 212 220 L 211 221 L 209 221 L 208 220 L 200 220 L 199 219 L 195 219 L 193 217 L 191 217 L 184 211 L 183 207 L 181 204 L 181 202 L 184 199 L 189 196 L 190 194 L 191 194 L 200 186 L 201 186 L 208 179 L 209 179 L 219 169 L 220 169 L 220 168 L 222 167 L 222 166 L 226 162 L 227 162 L 236 152 L 237 149 L 241 144 L 241 142 L 242 141 L 242 137 L 238 132 L 235 132 L 234 131 L 229 131 L 228 132 L 221 133 L 219 135 L 216 136 L 213 139 L 210 140 L 206 144 L 205 144 L 190 160 L 190 161 L 184 169 L 178 181 L 178 184 L 176 186 L 177 187 L 176 188 L 176 191 L 175 192 L 175 198 L 173 200 L 172 200 L 171 202 L 170 202 L 163 208 L 159 210 L 155 214 L 152 215 L 151 217 L 143 222 L 135 229 L 129 232 L 128 234 L 120 239 L 116 243 L 115 243 L 109 248 L 107 247 L 109 244 L 109 241 L 111 239 L 111 236 L 113 233 L 113 229 L 116 223 L 116 221 L 118 217 L 118 214 L 119 213 L 119 210 L 120 209 L 120 207 L 121 206 L 121 204 L 122 203 L 122 201 L 125 194 L 124 193 L 125 192 L 126 187 L 128 184 L 128 182 L 130 179 L 130 175 L 135 165 L 137 157 L 140 151 L 142 149 L 142 146 L 140 144 L 136 143 L 134 144 L 123 156 L 122 156 L 121 154 L 119 153 L 119 152 L 111 147 L 110 145 L 109 146 L 107 144 L 103 142 L 100 142 L 98 140 L 83 140 L 80 142 L 77 142 L 70 146 L 69 145 L 68 147 L 62 150 L 56 155 L 55 155 L 55 156 L 53 157 L 43 167 L 42 169 L 41 169 L 41 170 L 37 174 L 34 180 L 31 183 L 32 184 L 30 186 L 30 188 L 28 190 L 28 192 L 26 195 L 26 198 L 25 199 L 26 200 L 26 202 L 25 204 L 26 205 L 26 211 L 28 213 L 28 214 L 33 218 L 37 220 L 48 220 L 49 219 L 52 219 L 53 218 L 59 217 L 62 215 L 65 215 L 70 211 L 74 210 L 76 208 L 92 198 L 92 197 L 99 191 L 100 191 L 118 173 L 118 172 L 120 171 L 120 170 L 123 167 L 124 169 L 123 170 L 122 175 L 120 178 L 120 182 L 119 183 L 118 189 L 115 196 L 115 199 L 113 202 L 113 206 L 112 207 L 112 210 L 110 214 L 110 217 L 108 220 L 107 227 L 106 228 L 103 239 L 101 242 L 101 245 L 100 246 L 100 248 L 99 249 L 99 251 L 97 254 L 96 258 L 77 275 L 76 275 L 76 276 L 74 277 L 61 290 L 60 290 L 60 291 L 44 308 L 44 309 L 41 312 L 38 317 L 36 318 L 36 320 L 33 323 L 30 329 L 26 334 L 25 338 L 23 340 L 19 348 L 19 351 L 16 356 L 16 359 L 14 363 L 14 368 L 13 369 L 13 382 L 14 383 L 14 386 L 16 388 L 18 392 L 24 395 L 32 394 L 38 389 L 39 389 L 39 388 L 45 382 L 45 381 L 49 377 L 51 373 L 55 369 L 55 367 L 62 357 L 62 355 L 65 349 L 67 347 L 68 342 L 70 340 L 72 336 L 72 334 L 77 325 L 77 323 L 79 321 L 80 316 L 82 314 L 84 307 L 87 302 L 89 295 L 91 293 L 90 292 L 92 289 L 92 287 L 94 285 L 97 274 L 101 267 L 101 264 L 102 262 L 114 252 L 115 252 L 122 246 L 126 244 L 127 242 L 133 239 L 133 238 L 139 233 L 143 231 L 154 222 L 158 220 L 163 215 L 167 213 L 174 207 L 176 208 L 177 213 L 179 215 L 179 216 L 185 222 L 188 223 L 190 225 L 192 225 L 195 227 L 203 227 L 204 228 L 210 228 L 211 227 L 221 227 L 222 226 L 228 225 L 231 223 L 237 222 L 240 220 L 242 220 L 244 218 L 246 218 L 248 216 L 252 215 L 257 211 L 261 210 L 269 204 L 275 201 L 278 198 L 280 198 L 281 196 L 285 194 L 297 184 L 298 184 L 299 185 L 299 189 L 298 190 L 298 193 L 296 196 L 296 198 L 294 202 L 293 210 L 292 211 L 293 212 L 294 218 L 298 222 L 301 222 L 303 220 L 307 218 L 324 200 L 324 199 L 326 198 L 326 197 L 354 170 L 355 170 L 365 162 L 367 162 L 372 158 L 378 157 L 380 159 L 380 161 L 381 162 L 380 164 L 380 172 L 378 176 L 378 179 L 375 186 L 375 189 L 374 190 L 373 196 L 371 200 L 371 203 L 369 207 L 369 214 L 368 215 L 368 225 L 370 229 L 373 232 L 377 232 L 378 233 L 387 232 L 390 230 L 392 230 L 396 227 L 398 227 L 404 222 L 406 222 L 407 220 L 415 215 L 419 211 L 420 211 L 429 203 L 430 203 L 437 196 L 438 196 L 438 195 L 441 192 L 442 192 L 453 181 L 454 181 L 454 180 L 470 165 L 471 165 L 472 167 L 467 172 L 467 173 L 463 178 L 463 180 L 461 182 L 462 183 L 461 184 L 461 187 L 460 188 L 460 194 L 459 195 L 459 204 L 460 205 L 461 211 L 465 216 L 466 216 L 471 220 L 477 220 L 478 221 L 490 220 L 493 218 L 496 218 L 501 215 L 503 215 L 507 213 L 509 211 L 512 210 L 514 208 L 518 206 L 526 199 L 529 198 L 529 197 L 531 196 L 532 194 L 533 194 L 538 189 L 539 189 L 540 187 L 541 187 L 557 172 L 558 172 L 559 174 L 555 182 L 556 183 L 555 184 L 555 186 L 552 193 L 551 200 L 550 201 L 550 220 L 555 227 L 562 230 L 568 230 L 569 229 L 572 229 L 576 227 L 579 227 L 581 225 L 583 225 L 585 223 L 588 222 L 597 215 L 599 215 L 600 213 L 601 213 L 605 209 L 606 209 L 610 205 L 611 205 L 615 201 L 616 201 L 621 196 L 622 196 L 629 189 L 630 189 L 636 182 L 637 182 L 650 169 L 651 169 L 651 168 L 657 162 L 658 162 L 659 163 L 654 173 L 654 176 L 651 182 L 651 184 L 649 187 L 649 190 L 646 196 L 646 198 L 644 202 L 644 206 L 643 207 L 644 209 L 643 211 L 644 218 L 646 222 L 648 224 L 648 225 L 650 226 L 650 227 L 653 227 L 654 228 L 660 229 L 661 230 L 667 230 L 668 231 L 671 231 L 673 233 L 673 234 L 679 237 L 682 237 L 684 239 L 687 239 L 688 238 L 689 239 L 696 239 L 697 240 L 711 240 L 712 241 L 716 241 L 717 240 L 728 240 L 729 239 L 736 239 L 751 232 L 751 231 L 753 230 L 753 229 L 757 224 L 758 217 L 757 216 L 757 213 L 754 207 L 749 201 L 749 200 L 724 174 L 724 173 L 719 167 L 716 161 L 715 149 L 716 148 L 716 146 L 722 140 L 731 135 L 733 135 L 734 134 L 735 135 L 738 133 L 761 133 L 763 131 L 764 131 L 764 129 L 765 128 Z M 89 273 L 90 274 L 90 276 L 86 284 L 85 289 L 83 292 L 83 294 L 81 297 L 79 304 L 77 306 L 78 307 L 76 309 L 76 311 L 69 325 L 69 327 L 66 331 L 66 334 L 64 336 L 62 340 L 62 342 L 57 352 L 55 354 L 54 358 L 52 360 L 48 368 L 45 371 L 42 376 L 34 384 L 33 384 L 32 386 L 29 386 L 25 382 L 26 381 L 24 379 L 24 376 L 23 375 L 23 364 L 24 363 L 24 360 L 26 357 L 26 353 L 31 344 L 31 342 L 33 338 L 35 336 L 36 333 L 38 331 L 39 328 L 41 326 L 43 322 L 46 319 L 51 311 L 56 306 L 56 305 L 64 297 L 65 297 L 65 296 L 76 285 L 77 285 L 77 284 L 83 278 L 84 278 Z M 298 184 L 299 183 L 300 184 L 299 185 Z M 115 164 L 115 165 L 108 172 L 108 173 L 106 174 L 106 175 L 104 176 L 102 178 L 102 179 L 100 180 L 93 187 L 92 187 L 79 197 L 76 198 L 71 202 L 69 202 L 67 204 L 62 205 L 60 207 L 58 207 L 55 209 L 52 209 L 51 210 L 40 210 L 38 208 L 37 208 L 33 203 L 33 199 L 36 193 L 36 191 L 43 180 L 58 165 L 59 165 L 69 157 L 77 153 L 79 153 L 80 152 L 84 152 L 87 150 L 92 150 L 96 152 L 97 151 L 107 157 Z M 228 146 L 229 147 L 229 150 L 224 155 L 224 156 L 222 157 L 222 158 L 220 159 L 219 161 L 217 162 L 217 163 L 215 164 L 205 174 L 204 174 L 203 176 L 202 176 L 197 181 L 196 181 L 189 188 L 184 191 L 183 190 L 183 188 L 189 175 L 191 173 L 195 166 L 201 160 L 201 159 L 203 158 L 206 155 L 206 154 L 211 150 L 219 146 L 221 147 L 222 146 Z M 479 117 L 474 121 L 473 123 L 473 126 L 476 132 L 478 134 L 480 135 L 485 135 L 489 132 L 490 130 L 490 126 L 485 118 L 483 117 Z M 840 90 L 835 94 L 834 96 L 834 99 L 838 104 L 840 105 L 844 105 L 849 100 L 849 95 L 846 91 L 844 90 Z M 1310 81 L 1307 85 L 1307 89 L 1308 91 L 1311 94 L 1318 94 L 1322 89 L 1322 85 L 1321 83 L 1317 80 L 1312 80 Z M 1460 14 L 1458 12 L 1454 12 L 1452 14 L 1451 18 L 1449 20 L 1442 35 L 1440 37 L 1439 41 L 1434 50 L 1434 52 L 1429 61 L 1428 66 L 1423 76 L 1423 79 L 1420 85 L 1418 93 L 1416 95 L 1416 97 L 1411 103 L 1406 112 L 1399 120 L 1397 124 L 1394 127 L 1394 128 L 1391 131 L 1388 136 L 1386 138 L 1385 138 L 1380 135 L 1374 135 L 1373 134 L 1371 134 L 1370 135 L 1363 135 L 1353 140 L 1351 140 L 1345 145 L 1344 145 L 1339 150 L 1338 150 L 1323 166 L 1319 168 L 1314 173 L 1311 174 L 1307 178 L 1302 181 L 1295 181 L 1293 179 L 1293 166 L 1295 163 L 1294 161 L 1295 160 L 1296 153 L 1298 149 L 1298 146 L 1300 143 L 1300 139 L 1301 138 L 1302 133 L 1304 130 L 1304 128 L 1306 124 L 1306 120 L 1302 117 L 1298 118 L 1295 124 L 1292 127 L 1289 132 L 1284 137 L 1284 138 L 1275 147 L 1275 148 L 1264 159 L 1263 159 L 1262 161 L 1261 161 L 1252 168 L 1248 169 L 1246 171 L 1242 173 L 1236 174 L 1233 176 L 1222 176 L 1218 172 L 1216 168 L 1216 158 L 1217 157 L 1217 154 L 1218 153 L 1218 147 L 1221 141 L 1221 139 L 1224 134 L 1224 132 L 1226 128 L 1228 126 L 1230 122 L 1231 117 L 1232 116 L 1231 115 L 1231 113 L 1228 111 L 1225 111 L 1225 112 L 1220 118 L 1217 124 L 1217 126 L 1215 128 L 1213 132 L 1212 137 L 1208 141 L 1206 145 L 1204 147 L 1203 147 L 1203 148 L 1196 155 L 1196 156 L 1189 162 L 1188 162 L 1187 164 L 1186 164 L 1182 168 L 1179 169 L 1169 176 L 1162 176 L 1158 172 L 1160 170 L 1164 169 L 1172 163 L 1175 162 L 1180 158 L 1183 157 L 1187 153 L 1190 152 L 1195 147 L 1199 145 L 1199 144 L 1210 133 L 1211 130 L 1213 128 L 1213 126 L 1214 125 L 1214 119 L 1211 116 L 1209 117 L 1208 116 L 1200 116 L 1199 117 L 1197 116 L 1195 118 L 1193 118 L 1191 120 L 1188 121 L 1184 125 L 1183 125 L 1167 140 L 1167 141 L 1162 146 L 1160 150 L 1157 153 L 1151 164 L 1148 167 L 1144 168 L 1143 169 L 1139 169 L 1137 171 L 1134 171 L 1130 173 L 1118 173 L 1112 170 L 1110 168 L 1108 164 L 1108 160 L 1109 159 L 1109 154 L 1110 153 L 1110 151 L 1111 150 L 1111 148 L 1114 141 L 1114 138 L 1117 131 L 1117 128 L 1119 124 L 1119 116 L 1120 115 L 1119 114 L 1119 112 L 1120 111 L 1120 105 L 1122 102 L 1122 98 L 1120 96 L 1116 96 L 1108 101 L 1095 113 L 1094 113 L 1094 114 L 1092 115 L 1079 128 L 1078 128 L 1078 129 L 1074 133 L 1073 133 L 1073 134 L 1071 135 L 1071 136 L 1067 140 L 1066 140 L 1066 141 L 1062 145 L 1061 145 L 1061 146 L 1059 147 L 1059 148 L 1057 150 L 1056 150 L 1055 152 L 1054 152 L 1049 157 L 1048 157 L 1048 158 L 1046 159 L 1045 161 L 1040 164 L 1038 164 L 1037 163 L 1037 161 L 1039 158 L 1038 156 L 1039 155 L 1040 150 L 1042 147 L 1042 145 L 1044 142 L 1044 139 L 1047 134 L 1049 127 L 1051 125 L 1052 120 L 1054 117 L 1055 112 L 1057 109 L 1058 104 L 1061 98 L 1061 94 L 1059 92 L 1055 92 L 1053 93 L 1053 94 L 1047 101 L 1042 109 L 1019 135 L 1019 136 L 1015 140 L 1015 141 L 1013 142 L 1013 143 L 1011 145 L 1010 145 L 1010 146 L 1008 147 L 1008 148 L 1004 152 L 1003 152 L 1002 154 L 1001 154 L 987 167 L 986 167 L 981 171 L 975 174 L 972 174 L 970 176 L 967 176 L 966 177 L 960 177 L 958 176 L 953 170 L 953 168 L 952 167 L 952 159 L 953 158 L 953 153 L 954 152 L 955 145 L 957 142 L 956 141 L 957 140 L 958 135 L 960 132 L 960 130 L 962 127 L 963 122 L 965 119 L 965 116 L 962 113 L 959 113 L 954 118 L 949 126 L 947 127 L 947 128 L 933 143 L 933 144 L 928 149 L 928 150 L 926 151 L 925 153 L 923 154 L 917 161 L 912 164 L 912 165 L 906 170 L 903 171 L 902 173 L 898 174 L 896 176 L 887 176 L 885 175 L 880 170 L 877 163 L 877 155 L 878 154 L 878 148 L 880 144 L 880 139 L 882 137 L 882 133 L 883 132 L 885 124 L 887 121 L 887 117 L 888 116 L 888 114 L 889 113 L 889 111 L 892 104 L 892 97 L 889 95 L 885 97 L 883 103 L 876 112 L 874 116 L 865 126 L 862 131 L 858 135 L 858 136 L 855 139 L 852 144 L 844 153 L 844 154 L 841 157 L 841 158 L 838 161 L 838 162 L 828 175 L 827 174 L 827 165 L 828 164 L 828 159 L 829 158 L 829 156 L 828 155 L 829 154 L 830 144 L 831 143 L 832 138 L 834 135 L 835 130 L 837 126 L 839 124 L 839 122 L 841 120 L 839 116 L 835 115 L 833 116 L 829 124 L 829 126 L 827 129 L 827 131 L 824 137 L 824 141 L 822 144 L 823 147 L 822 148 L 822 154 L 821 155 L 820 175 L 819 176 L 819 187 L 809 200 L 800 214 L 797 217 L 794 223 L 787 232 L 780 245 L 778 246 L 773 256 L 770 259 L 767 266 L 764 269 L 763 273 L 761 275 L 758 282 L 754 287 L 754 289 L 751 295 L 749 297 L 744 308 L 742 310 L 742 312 L 740 314 L 740 316 L 737 321 L 737 323 L 734 328 L 734 330 L 732 333 L 732 335 L 730 339 L 730 342 L 729 343 L 729 346 L 728 347 L 728 350 L 727 351 L 727 364 L 730 370 L 731 370 L 732 372 L 734 372 L 735 373 L 742 373 L 743 372 L 747 372 L 751 370 L 753 368 L 757 367 L 758 365 L 766 360 L 776 350 L 777 350 L 777 349 L 788 337 L 788 336 L 792 331 L 793 328 L 799 320 L 800 316 L 803 310 L 805 308 L 806 302 L 809 297 L 810 291 L 811 290 L 811 288 L 812 287 L 812 285 L 815 279 L 815 276 L 817 272 L 818 263 L 820 259 L 820 255 L 821 254 L 821 250 L 822 249 L 822 239 L 823 238 L 823 232 L 824 231 L 823 230 L 823 227 L 824 226 L 824 214 L 825 213 L 825 193 L 826 192 L 826 188 L 828 186 L 830 182 L 837 174 L 842 166 L 849 158 L 851 154 L 856 149 L 859 144 L 863 140 L 864 137 L 866 136 L 866 135 L 869 132 L 869 131 L 871 130 L 874 125 L 876 126 L 875 127 L 874 134 L 872 138 L 871 147 L 870 148 L 870 170 L 873 176 L 878 182 L 885 186 L 897 186 L 899 184 L 901 184 L 905 182 L 907 180 L 910 179 L 920 170 L 921 170 L 922 168 L 924 167 L 924 166 L 926 164 L 927 164 L 928 162 L 929 162 L 929 161 L 939 150 L 939 149 L 945 142 L 946 143 L 946 145 L 945 146 L 945 153 L 944 154 L 944 173 L 945 174 L 945 178 L 947 180 L 947 181 L 955 188 L 961 188 L 963 189 L 964 188 L 969 188 L 970 187 L 976 186 L 978 184 L 983 182 L 993 174 L 994 174 L 994 173 L 996 172 L 1016 152 L 1017 150 L 1018 150 L 1018 149 L 1022 145 L 1022 144 L 1026 140 L 1026 139 L 1032 133 L 1035 128 L 1037 127 L 1037 126 L 1041 121 L 1042 122 L 1042 124 L 1039 129 L 1039 132 L 1038 133 L 1037 138 L 1035 141 L 1034 146 L 1032 149 L 1032 153 L 1031 154 L 1031 157 L 1030 158 L 1030 161 L 1029 162 L 1029 168 L 1031 172 L 1034 172 L 1035 173 L 1037 172 L 1042 172 L 1045 170 L 1049 169 L 1051 167 L 1055 165 L 1073 147 L 1073 146 L 1075 145 L 1075 144 L 1091 128 L 1091 127 L 1093 126 L 1093 125 L 1095 124 L 1097 121 L 1098 121 L 1099 119 L 1100 119 L 1109 110 L 1112 109 L 1113 110 L 1113 112 L 1112 113 L 1111 120 L 1109 124 L 1109 128 L 1108 129 L 1108 132 L 1106 136 L 1106 139 L 1104 142 L 1104 145 L 1102 148 L 1101 160 L 1100 161 L 1101 171 L 1104 177 L 1112 182 L 1114 182 L 1115 183 L 1124 183 L 1125 182 L 1137 181 L 1139 179 L 1142 179 L 1147 176 L 1149 178 L 1148 180 L 1153 186 L 1155 186 L 1159 188 L 1164 188 L 1165 187 L 1173 186 L 1175 184 L 1188 176 L 1195 169 L 1196 169 L 1196 168 L 1198 167 L 1206 158 L 1207 159 L 1206 161 L 1206 167 L 1207 168 L 1206 169 L 1206 171 L 1208 173 L 1208 177 L 1209 179 L 1216 186 L 1218 186 L 1222 188 L 1232 188 L 1233 187 L 1236 187 L 1237 186 L 1241 186 L 1243 184 L 1249 181 L 1251 181 L 1252 179 L 1255 178 L 1257 176 L 1261 174 L 1266 169 L 1267 169 L 1269 167 L 1269 166 L 1271 165 L 1271 164 L 1273 162 L 1274 162 L 1275 160 L 1277 159 L 1277 158 L 1287 147 L 1288 149 L 1287 150 L 1287 154 L 1286 155 L 1285 163 L 1284 164 L 1284 168 L 1283 169 L 1283 180 L 1284 181 L 1285 186 L 1287 188 L 1287 189 L 1294 195 L 1299 195 L 1300 194 L 1303 194 L 1307 191 L 1308 192 L 1307 194 L 1307 198 L 1309 202 L 1315 207 L 1323 207 L 1332 203 L 1338 198 L 1342 196 L 1343 194 L 1348 191 L 1348 190 L 1350 189 L 1381 157 L 1381 156 L 1385 152 L 1385 151 L 1389 147 L 1389 146 L 1391 145 L 1393 141 L 1400 133 L 1404 126 L 1407 123 L 1408 124 L 1408 127 L 1406 130 L 1406 135 L 1404 138 L 1405 140 L 1404 141 L 1403 149 L 1402 150 L 1402 154 L 1401 155 L 1401 162 L 1400 163 L 1400 170 L 1399 171 L 1399 183 L 1400 184 L 1400 189 L 1401 190 L 1401 194 L 1405 202 L 1405 204 L 1409 209 L 1411 213 L 1417 219 L 1417 220 L 1423 226 L 1424 228 L 1428 228 L 1429 227 L 1429 224 L 1423 218 L 1423 217 L 1417 211 L 1417 210 L 1411 203 L 1411 201 L 1409 199 L 1409 197 L 1407 193 L 1407 189 L 1406 188 L 1406 166 L 1407 165 L 1407 159 L 1408 158 L 1408 154 L 1409 153 L 1409 149 L 1410 148 L 1410 144 L 1411 143 L 1410 142 L 1411 141 L 1412 134 L 1414 130 L 1414 127 L 1416 124 L 1417 116 L 1418 115 L 1419 110 L 1421 107 L 1421 103 L 1423 101 L 1422 100 L 1424 96 L 1428 91 L 1428 89 L 1433 82 L 1436 75 L 1438 73 L 1438 71 L 1451 45 L 1452 40 L 1456 33 L 1456 31 L 1458 27 L 1458 24 L 1459 23 L 1459 20 L 1460 19 Z M 818 201 L 819 203 L 818 204 L 817 237 L 816 238 L 816 246 L 815 247 L 815 252 L 814 253 L 814 257 L 812 261 L 812 267 L 811 268 L 811 271 L 810 272 L 810 274 L 807 281 L 807 284 L 806 285 L 804 293 L 800 301 L 799 306 L 796 312 L 794 314 L 794 316 L 792 320 L 788 325 L 787 328 L 785 330 L 783 334 L 777 340 L 777 341 L 773 345 L 772 345 L 772 346 L 768 350 L 767 350 L 760 357 L 759 357 L 753 362 L 745 366 L 739 366 L 735 361 L 735 351 L 737 347 L 736 346 L 737 345 L 740 334 L 742 332 L 742 329 L 747 319 L 747 317 L 752 307 L 754 305 L 754 303 L 757 299 L 762 288 L 764 286 L 765 282 L 771 274 L 772 270 L 777 263 L 779 258 L 783 253 L 783 251 L 787 246 L 788 243 L 792 238 L 793 235 L 796 232 L 797 229 L 799 227 L 805 217 L 808 214 L 815 203 L 817 201 Z M 1377 149 L 1364 162 L 1364 163 L 1362 164 L 1361 166 L 1360 166 L 1359 168 L 1358 168 L 1340 185 L 1337 186 L 1335 188 L 1333 188 L 1329 191 L 1327 191 L 1323 193 L 1320 193 L 1318 191 L 1318 188 L 1325 179 L 1325 178 L 1329 174 L 1329 173 L 1342 160 L 1350 155 L 1353 152 L 1355 152 L 1357 150 L 1359 150 L 1361 148 L 1363 148 L 1367 146 L 1375 147 Z M 1205 126 L 1205 127 L 1201 131 L 1201 132 L 1192 141 L 1191 141 L 1188 144 L 1185 145 L 1184 147 L 1180 149 L 1177 152 L 1175 152 L 1173 154 L 1166 158 L 1165 157 L 1167 153 L 1169 152 L 1169 151 L 1186 135 L 1202 125 L 1204 125 Z"/></svg></a>
 
     <!-- ═══════════════ ABOUT PAGE ═══════════════ -->
     <div class="page active" id="page-about">
@@ -1103,6 +1194,20 @@
                     <div class="service-row reveal"><span class="sr-num">04</span><h3>Video SEO &amp; Packaging</h3><p>Titles, hooks and packaging advice that work together with the thumbnail to get more views.</p></div>
                 </div>
             </section>
+            <section class="section-pad" id="faq-section">
+                <p class="section-label">FAQ</p>
+                <h2 class="section-heading">Thumbnail Design FAQs</h2>
+                <div class="faq-list">
+                    <details class="faq-item reveal"><summary>What do I need to send to get started?</summary><p>Your video title or topic, a short idea of what the video is about, and any reference thumbnails you like. Send your face photos, logo and brand colors too if you want them used. The more context I get, the stronger the first version will be.</p></details>
+                    <details class="faq-item reveal"><summary>How long does a thumbnail take?</summary><p>A single custom thumbnail is usually ready in about 24 hours. A concept with extra versions takes around 2 days, and bigger packages with channel analysis and A/B testing can take up to a week.</p></details>
+                    <details class="faq-item reveal"><summary>What size and format will I get?</summary><p>You get a 1280×720 (16:9) file, which is the size YouTube recommends, kept under the 2 MB upload limit. PNG or JPG is delivered ready to upload, and the PSD source file is included in the top package.</p></details>
+                    <details class="faq-item reveal"><summary>Can I ask for changes after I see the design?</summary><p>Yes. Tell me what you want changed and I will update it. Sending all your feedback in one go keeps the turnaround fast.</p></details>
+                    <details class="faq-item reveal"><summary>Will a better thumbnail really increase my views?</summary><p>The thumbnail and title are the first thing a viewer sees, so they decide whether your video gets clicked. A clear focal point, strong contrast and a curiosity-driven text hook all raise your click-through rate (CTR). I also test versions against each other so the best performer stays.</p></details>
+                    <details class="faq-item reveal"><summary>Which niches do you work with?</summary><p>Gaming, tech reviews, vlogs and lifestyle channels are the most common, but the process works for any niche. I study the top channels in your space first so your thumbnail stands out from them.</p></details>
+                    <details class="faq-item reveal"><summary>Do you also design channel banners and logos?</summary><p>Yes. Along with thumbnails I can design your channel branding, including logo, banner, colors and typography, so your whole channel looks consistent.</p></details>
+                    <details class="faq-item reveal"><summary>How do I place an order?</summary><p>Use the Lets Talk button to send me a message, or email geniusxjunaid@gmail.com or DM me on Instagram. We will agree on what you need, and then I start working.</p></details>
+                </div>
+            </section>
             <section class="cta-block reveal">
                 <h2>So, are you ready to <em>stand out</em>?</h2>
                 <p class="cta-tag">Design it once. Make it count.</p>
@@ -1116,10 +1221,9 @@
                 </div>
                 <div class="footer-links">
                     <a href="https://www.instagram.com/geniusxjunaid/" target="_blank" rel="noopener">Instagram</a>
-                    <a href="https://www.behance.net/gallery/241242177/Thumbnail-designs-Portfolio-2026" target="_blank" rel="noopener">Behance</a>
                     <a href="https://www.linkedin.com/in/geniusxjunaid/" target="_blank" rel="noopener">LinkedIn</a>
                     <a href="https://x.com/geniusxjunaid" target="_blank" rel="noopener">X / Twitter</a>
-                    <a href="https://www.youtube.com/@geniusxjunaid" target="_blank" rel="noopener">YouTube</a>
+                    <a href="mailto:geniusxjunaid@gmail.com">Gmail</a>
                 </div>
                 <p class="footer-credit">&copy; 2026 Junaid. Built with cinematic precision.</p>
             </footer>
@@ -1149,10 +1253,9 @@
         <footer class="footer-section">
             <div class="footer-links">
                 <a href="https://www.instagram.com/geniusxjunaid/" target="_blank" rel="noopener">Instagram</a>
-                <a href="https://www.behance.net/gallery/241242177/Thumbnail-designs-Portfolio-2026" target="_blank" rel="noopener">Behance</a>
                 <a href="https://www.linkedin.com/in/geniusxjunaid/" target="_blank" rel="noopener">LinkedIn</a>
                 <a href="https://x.com/geniusxjunaid" target="_blank" rel="noopener">X / Twitter</a>
-                <a href="https://www.youtube.com/@geniusxjunaid" target="_blank" rel="noopener">YouTube</a>
+                <a href="mailto:geniusxjunaid@gmail.com">Gmail</a>
             </div>
             <p class="footer-credit">&copy; 2026 Junaid. Built with cinematic precision.</p>
         </footer>
@@ -1182,14 +1285,14 @@
                 <p class="form-status" id="form-status" role="status"></p>
             </form>
             <a href="https://www.instagram.com/geniusxjunaid/" target="_blank" rel="noopener" class="link-btn" data-cursor="link">Or DM on Instagram</a>
+            <p class="contact-mail">Or email me at <a href="mailto:geniusxjunaid@gmail.com">geniusxjunaid@gmail.com</a></p>
         </div>
         <footer class="footer-section">
             <div class="footer-links">
                 <a href="https://www.instagram.com/geniusxjunaid/" target="_blank" rel="noopener">Instagram</a>
-                <a href="https://www.behance.net/gallery/241242177/Thumbnail-designs-Portfolio-2026" target="_blank" rel="noopener">Behance</a>
                 <a href="https://www.linkedin.com/in/geniusxjunaid/" target="_blank" rel="noopener">LinkedIn</a>
                 <a href="https://x.com/geniusxjunaid" target="_blank" rel="noopener">X / Twitter</a>
-                <a href="https://www.youtube.com/@geniusxjunaid" target="_blank" rel="noopener">YouTube</a>
+                <a href="mailto:geniusxjunaid@gmail.com">Gmail</a>
             </div>
             <p class="footer-credit">&copy; 2026 Junaid. Built with cinematic precision.</p>
         </footer>
@@ -1608,6 +1711,26 @@
         // ─────────────────────────────────────
         // BACKEND (Supabase)
         // ─────────────────────────────────────
+        // Day / Night mode
+        const rootEl = document.documentElement;
+        const themeBtn = document.getElementById('theme-toggle');
+        function applyTheme(t) {
+            const light = t === 'light';
+            rootEl.setAttribute('data-theme', t);
+            try { localStorage.setItem('theme', t); } catch (_) {}
+            const bg = light ? '#f4f4f7' : '#050508';
+            scene.background.set(bg);
+            scene.fog.color.set(bg);
+            ambient.intensity = light ? 1.6 : 0.6;
+            renderer.toneMappingExposure = light ? 1.25 : 1.1;
+            pMat.blending = light ? THREE.NormalBlending : THREE.AdditiveBlending;
+            pMat.opacity = light ? 0.8 : 0.5;
+            pMat.color.set(light ? '#0055cc' : '#0080ff');
+            pMat.needsUpdate = true;
+        }
+        applyTheme(rootEl.getAttribute('data-theme') === 'light' ? 'light' : 'dark');
+        themeBtn.addEventListener('click', () => applyTheme(rootEl.getAttribute('data-theme') === 'light' ? 'dark' : 'light'));
+
         const cfg = window.SITE_CONFIG || {};
         const sb = (cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY && window.supabase)
             ? window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY)
