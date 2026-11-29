@@ -1806,6 +1806,20 @@
         html.lite .gallery-item { transition: transform 0.3s ease, opacity 0.4s ease; }
         .gallery-item { transition: transform 0.4s ease, opacity 0.5s ease; }
         .reveal { will-change: auto; }
+
+        /* ── Day mode polish ── */
+        :root[data-theme="light"] #three-canvas { opacity: 0.3; }
+        :root[data-theme="light"] .cal-card { background: transparent; border: none; box-shadow: none; padding: 0; overflow: visible; }
+        :root[data-theme="light"] .cal-card::before { display: none; }
+        :root[data-theme="light"] .cal-inline { border-radius: 16px; overflow: hidden; box-shadow: 0 18px 50px rgba(20, 40, 90, 0.14); }
+        :root[data-theme="light"] .gallery-item .gi-img { box-shadow: 0 0 0 1px rgba(20, 40, 90, 0.08), 0 10px 30px rgba(20, 40, 90, 0.12); }
+        :root[data-theme="light"] .gallery-item:hover .gi-img { box-shadow: 0 0 0 1px rgba(0, 110, 255, 0.5), 0 18px 44px rgba(0, 110, 255, 0.22); }
+        :root[data-theme="light"] .gallery-item .gi-info { background: transparent; }
+        :root[data-theme="light"] .why-item, :root[data-theme="light"] .svc, :root[data-theme="light"] .faq-item { border-color: rgba(20, 40, 90, 0.12); }
+        :root[data-theme="light"] .svc-primary { background: rgba(255, 255, 255, 0.7); border-color: rgba(20, 40, 90, 0.14); border-left-color: var(--electric); }
+        :root[data-theme="light"] .about-points, :root[data-theme="light"] .about-points li { border-color: rgba(20, 40, 90, 0.12); }
+        :root[data-theme="light"] .ps-num { -webkit-text-stroke-color: var(--electric); }
+        :root[data-theme="light"] .footer-section { border-top-color: rgba(20, 40, 90, 0.1); }
     </style>
 </head>
 <body>
@@ -1982,7 +1996,6 @@
                 <a href="#" class="link-btn" data-page="contact" data-cursor="link">Let&rsquo;s Talk <span class="arrow">&rarr;</span></a>
             </section>
             <footer class="footer-section">
-            <div class="footer-brand"><strong>Genius Junaid</strong><span>Thumbnail Strategist &amp; Visual Designer</span></div>
             <div class="footer-nav">
                 <a href="#" data-page="about">About</a>
                 <a href="#" data-page="work">Work</a>
@@ -2028,7 +2041,6 @@
             </div>
         </div>
         <footer class="footer-section">
-            <div class="footer-brand"><strong>Genius Junaid</strong><span>Thumbnail Strategist &amp; Visual Designer</span></div>
             <div class="footer-nav">
                 <a href="#" data-page="about">About</a>
                 <a href="#" data-page="work">Work</a>
@@ -2074,7 +2086,6 @@
             </div>
         </section>
         <footer class="footer-section">
-            <div class="footer-brand"><strong>Genius Junaid</strong><span>Thumbnail Strategist &amp; Visual Designer</span></div>
             <div class="footer-nav">
                 <a href="#" data-page="about">About</a>
                 <a href="#" data-page="work">Work</a>
