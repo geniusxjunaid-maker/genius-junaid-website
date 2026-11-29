@@ -1779,6 +1779,13 @@
         .hero-tagline .swoosh::after { bottom: -12px; }
         @media (max-width: 600px) { .hero-tagline { font-size: clamp(2rem, 9.5vw, 2.8rem); } }
         @media (min-width: 901px) { .hero-copy { padding-left: clamp(1.5rem, 4vw, 4.5rem); } }
+
+        /* ── YouTube-style rounded thumbnails ── */
+        .gallery-item { background: transparent; border: none; border-radius: 0; overflow: visible; }
+        .gallery-item .gi-img { border-radius: 14px; box-shadow: 0 0 0 1px var(--border-subtle); }
+        .gallery-item .gi-info { padding: 0.95rem 0.3rem 0.4rem; }
+        .gallery-item:hover { border: none; box-shadow: none; transform: translateY(-6px); }
+        .gallery-item:hover .gi-img { box-shadow: 0 0 0 1px rgba(0, 128, 255, 0.55), 0 18px 50px rgba(0, 128, 255, 0.18); }
     </style>
 </head>
 <body>
