@@ -1640,6 +1640,24 @@
         }
         .nav a.nav-cta:active, .hero-cta:not(.ghost):active { transform: scale(0.97); }
 
+        /* ── White glass on hover / click (instead of solid white) ── */
+        .nav a.nav-cta:hover, .nav a.nav-cta:active,
+        .hero-cta:not(.ghost):hover, .hero-cta:not(.ghost):active {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.38), rgba(255, 255, 255, 0.14) 55%, rgba(255, 255, 255, 0.28));
+            -webkit-backdrop-filter: blur(22px) saturate(170%);
+            backdrop-filter: blur(22px) saturate(170%);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.55);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), inset 0 -1px 0 rgba(255, 255, 255, 0.1), 0 8px 26px rgba(255, 255, 255, 0.12);
+        }
+        :root[data-theme="light"] .nav a.nav-cta:hover, :root[data-theme="light"] .nav a.nav-cta:active,
+        :root[data-theme="light"] .hero-cta:not(.ghost):hover, :root[data-theme="light"] .hero-cta:not(.ghost):active {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.55));
+            color: #0367ff;
+            border-color: rgba(3, 103, 255, 0.35);
+            box-shadow: inset 0 1px 0 #fff, 0 8px 24px rgba(20, 40, 90, 0.14);
+        }
+
         /* ── Responsive ── */
         @media (max-width: 768px) {
             .hero-name {
