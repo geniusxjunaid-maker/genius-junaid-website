@@ -1769,6 +1769,12 @@
 
         .cs-img { width: 100%; height: auto; display: block; border-radius: 8px; margin-bottom: 1.4rem; background: #0a0a14; }
         .work-note { text-align: center; font-size: 0.8rem; color: var(--text-muted); margin: 2.4rem 0 1.6rem; }
+
+        .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+        /* the tagline is now the hero headline */
+        .hero-tagline { font-weight: 800; font-size: clamp(2.3rem, 5.2vw, 5rem); line-height: 1.04; letter-spacing: -0.035em; margin-bottom: 2.2rem; }
+        .hero-tagline .swoosh::after { bottom: -12px; }
+        @media (max-width: 600px) { .hero-tagline { font-size: clamp(2rem, 9.5vw, 2.8rem); } }
     </style>
 </head>
 <body>
@@ -1800,10 +1806,9 @@
     <div class="page active" id="page-about">
         <section class="hero-section" id="hero">
             <div class="hero-copy">
-                <h1 class="hero-h1 hero-anim"><span class="l1">Hey, I&rsquo;m</span><span class="l2">Genius Junaid<span class="dot">.</span></span></h1>
+                <h1 class="sr-only">Genius Junaid &mdash; Thumbnail Strategist &amp; Visual Designer</h1>
                 <p class="hero-tagline hero-anim">Thumbnails That <span class="swoosh">Win The Click.</span></p>
                 <div class="hero-actions hero-anim">
-                    <a href="#" class="hero-cta" data-page="work" data-cursor="btn">Explore My Work <span class="arrow">&#8599;</span></a>
                     <a href="#" class="hero-cta ghost" data-page="contact" data-cursor="btn">Let&rsquo;s Work Together <span class="arrow">&rarr;</span></a>
                 </div>
                 <div class="hero-meta hero-anim">
