@@ -1508,7 +1508,10 @@
         html, body { overflow-x: hidden; }
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+            /* the slow "scroll to explore" hint stays gentle and keeps moving */
+            .hero-section .scroll-indicator { animation: floatUp 2.5s ease-in-out infinite !important; }
         }
+        @media (min-width: 901px) { .head-parallax { margin-top: -6vh; } }
 
         /* ── Responsive ── */
         @media (max-width: 768px) {
