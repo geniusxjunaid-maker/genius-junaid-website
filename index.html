@@ -19,6 +19,9 @@
     <link rel="canonical" href="https://genius-junaid.pages.dev/">
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23050508'/%3E%3Ctext x='32' y='43' font-family='Arial,Helvetica,sans-serif' font-weight='800' font-size='30' text-anchor='middle' fill='%230080ff'%3EGJ%3C/text%3E%3C/svg%3E">
     <link rel="preload" as="image" href="assets/hero-head.webp" type="image/webp">
+    <link rel="preconnect" href="https://app.cal.com" crossorigin>
+    <link rel="dns-prefetch" href="https://app.cal.com">
+    <link rel="prefetch" href="https://app.cal.com/embed/embed.js" as="script" crossorigin>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
@@ -1102,7 +1105,7 @@
             border-radius: 6px;
             padding: 1rem;
             overflow: hidden;
-            box-shadow: 0 0 90px rgba(0, 128, 255, 0.07), 0 30px 70px rgba(0, 0, 0, 0.3);
+            box-shadow: 0 0 0 1px rgba(0, 128, 255, 0.04);
         }
         .cal-card::before {
             content: '';
@@ -1452,7 +1455,7 @@
         .hero-cta:active, .link-btn:active { transform: translateY(0) scale(0.98); }
         .hero-cta.ghost { box-shadow: none; }
         a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--electric); outline-offset: 3px; border-radius: 6px; }
-        .page.active { animation: pageIn 0.55s ease both; }
+        .page.active { animation: pageIn 0.45s ease backwards; }
         @keyframes pageIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 
         /* why */
@@ -2657,11 +2660,19 @@
             targetCamY = 0.4 + (e.clientY / window.innerHeight - 0.5) * 0.8;
         });
 
+        let lastRenderTime = 0;
         function animate(timestamp) {
             requestAnimationFrame(animate);
+            lenis.raf(timestamp);
+            // Booking page: the Cal.com calendar needs the GPU/CPU, so the 3D
+            // background drops to ~15 fps there (and pauses when the tab is hidden).
+            if (document.hidden) return;
+            if (currentPage === 'contact') {
+                if (timestamp - lastRenderTime < 66) return;
+                lastRenderTime = timestamp;
+            }
             const dt = Math.min(clock.getDelta(), 0.1);
             const elapsed = timestamp * 0.001;
-            lenis.raf(timestamp);
 
             // Smooth camera follow
             camera.position.x += (targetCamX - camera.position.x) * 0.03;
