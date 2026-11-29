@@ -22,6 +22,9 @@
     <link rel="preconnect" href="https://app.cal.com" crossorigin>
     <link rel="dns-prefetch" href="https://app.cal.com">
     <link rel="prefetch" href="https://app.cal.com/embed/embed.js" as="script" crossorigin>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+    <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
@@ -98,6 +101,9 @@
         /* ── Custom Cursor ── */
         .cursor-outer {
             position: fixed;
+            left: 0;
+            top: 0;
+            will-change: transform;
             width: var(--cursor-size);
             height: var(--cursor-size);
             border: 1.5px solid rgba(0, 128, 255, 0.7);
@@ -106,7 +112,6 @@
             z-index: 9999;
             transition: width 0.25s ease, height 0.25s ease, border-color 0.25s ease,
                 background 0.25s ease;
-            mix-blend-mode: difference;
             transform: translate(-50%, -50%);
         }
         .cursor-outer.hover-link {
@@ -125,6 +130,9 @@
         }
         .cursor-dot {
             position: fixed;
+            left: 0;
+            top: 0;
+            will-change: transform;
             width: var(--cursor-dot);
             height: var(--cursor-dot);
             background: var(--electric);
@@ -1786,6 +1794,18 @@
         .gallery-item .gi-info { padding: 0.95rem 0.3rem 0.4rem; }
         .gallery-item:hover { border: none; box-shadow: none; transform: translateY(-6px); }
         .gallery-item:hover .gi-img { box-shadow: 0 0 0 1px rgba(0, 128, 255, 0.55), 0 18px 50px rgba(0, 128, 255, 0.18); }
+
+        /* ── Performance: remove costly full-screen blends / blurs ── */
+        .grain-overlay { display: none; }
+        .hero-glow { filter: none; }
+        .link-btn, .link-btn:hover, .nav a.nav-cta, .nav a.nav-cta:hover, .nav .theme-toggle,
+        .hero-cta, .hero-cta:hover { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+        .nav { -webkit-backdrop-filter: blur(10px) !important; backdrop-filter: blur(10px) !important; }
+        html.lite .nav { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background: rgba(14, 14, 22, 0.82); }
+        html.lite:root[data-theme="light"] .nav, :root[data-theme="light"].lite .nav { background: rgba(255, 255, 255, 0.85); }
+        html.lite .gallery-item { transition: transform 0.3s ease, opacity 0.4s ease; }
+        .gallery-item { transition: transform 0.4s ease, opacity 0.5s ease; }
+        .reveal { will-change: auto; }
     </style>
 </head>
 <body>
@@ -2083,13 +2103,13 @@
     </div>
 
     <!-- Scripts -->
-    <script src="site-config.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js">
+    <script src="site-config.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer>
     </script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer>
     </script>
-    <script src="https://cdn.jsdelivr.net/npm/@studio-freight/lenis@1.0.42/dist/lenis.min.js">
+    <script src="https://cdn.jsdelivr.net/npm/@studio-freight/lenis@1.0.42/dist/lenis.min.js" defer>
     </script>
     <script type="importmap">
         { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
@@ -2174,12 +2194,11 @@
         // THREE.JS — CUSTOM 3D SCENE
         // ─────────────────────────────────────
         const canvas = document.getElementById('three-canvas');
-        const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        const lowEnd = (navigator.hardwareConcurrency || 8) <= 4 || window.innerWidth < 700;
+        const renderer = new THREE.WebGLRenderer({ canvas, antialias: window.devicePixelRatio < 2 && !lowEnd, alpha: true, powerPreference: 'high-performance' });
+        renderer.setPixelRatio(lowEnd ? 1 : Math.min(window.devicePixelRatio, 1.5));
         renderer.setSize(window.innerWidth, window.innerHeight);
-        renderer.shadowMap.enabled = true;
-        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+                renderer.toneMapping = THREE.ACESFilmicToneMapping;
         renderer.toneMappingExposure = 1.1;
 
         const scene = new THREE.Scene();
@@ -2195,7 +2214,7 @@
         scene.add(ambient);
         const key = new THREE.DirectionalLight('#ffffff', 0.7);
         key.position.set(5, 4, 6);
-        key.castShadow = true;
+        key.castShadow = false;
         key.shadow.mapSize.width = 1024;
         key.shadow.mapSize.height = 1024;
         key.shadow.camera.near = 0.5;
@@ -2351,7 +2370,7 @@
         // LENIS
         // ─────────────────────────────────────
         const lenis = new Lenis({
-            duration: 1.5,
+            duration: 1.15,
             easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
             smoothWheel: true,
             wheelMultiplier: 0.85,
@@ -2383,10 +2402,8 @@
         function updateCursor() {
             cursorX += (mouseX - cursorX) * 0.15;
             cursorY += (mouseY - cursorY) * 0.15;
-            cursorOuter.style.left = cursorX + 'px';
-            cursorOuter.style.top = cursorY + 'px';
-            cursorDot.style.left = mouseX + 'px';
-            cursorDot.style.top = mouseY + 'px';
+            cursorOuter.style.transform = 'translate3d(' + cursorX + 'px,' + cursorY + 'px,0) translate(-50%,-50%)';
+            cursorDot.style.transform = 'translate3d(' + mouseX + 'px,' + mouseY + 'px,0) translate(-50%,-50%)';
             requestAnimationFrame(updateCursor);
         }
         updateCursor();
@@ -2714,17 +2731,33 @@
             targetCamY = 0.4 + (e.clientY / window.innerHeight - 0.5) * 0.8;
         });
 
-        let lastRenderTime = 0;
+        let lastRenderTime = 0, quality = lowEnd ? 1 : 0, minFrameGap = 0;
+        let gTime = 0, gFrames = 0, gLast = 0;
+        function applyQuality() {
+            if (quality >= 1) { renderer.setPixelRatio(1); renderer.setSize(window.innerWidth, window.innerHeight); }
+            if (quality >= 2) { document.documentElement.classList.add('lite'); minFrameGap = 33; }
+        }
+        if (quality) applyQuality();
         function animate(timestamp) {
             requestAnimationFrame(animate);
             lenis.raf(timestamp);
-            // Booking page: the Cal.com calendar needs the GPU/CPU, so the 3D
-            // background drops to ~15 fps there (and pauses when the tab is hidden).
+            // Pause the 3D scene when the tab is hidden; run it at ~15 fps on the booking page
+            // (the Cal.com calendar needs the CPU) and at ~30 fps on slow devices.
             if (document.hidden) return;
-            if (currentPage === 'contact') {
-                if (timestamp - lastRenderTime < 66) return;
-                lastRenderTime = timestamp;
-            }
+            const gap = currentPage === 'contact' ? 66 : minFrameGap;
+            if (gap && timestamp - lastRenderTime < gap) return;
+            lastRenderTime = timestamp;
+            // Auto quality: if frames are slow, lower resolution first, then frame rate.
+            if (currentPage !== 'contact') {
+                const d = timestamp - gLast; gLast = timestamp;
+                if (d > 0 && d < 200) {
+                    gTime += d; gFrames++;
+                    if (gFrames >= 90) {
+                        if (gTime / gFrames > 24 && quality < 2) { quality++; applyQuality(); }
+                        gTime = 0; gFrames = 0;
+                    }
+                }
+            } else { gLast = 0; }
             const dt = Math.min(clock.getDelta(), 0.1);
             const elapsed = timestamp * 0.001;
 
