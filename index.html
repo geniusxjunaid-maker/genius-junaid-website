@@ -596,7 +596,7 @@
         }
         .gallery-item .gi-img {
             width: 100%;
-            aspect-ratio: 16/10;
+            aspect-ratio: 16/9;
             object-fit: cover;
             display: block;
             background: #0a0a14;
@@ -1766,6 +1766,9 @@
             .hero-cta { padding: 0.95rem 1.5rem; }
             .scroll-indicator { bottom: 0.9rem; font-size: 0.58rem; }
         }
+
+        .cs-img { width: 100%; height: auto; display: block; border-radius: 8px; margin-bottom: 1.4rem; background: #0a0a14; }
+        .work-note { text-align: center; font-size: 0.8rem; color: var(--text-muted); margin: 2.4rem 0 1.6rem; }
     </style>
 </head>
 <body>
@@ -1864,21 +1867,22 @@
             </section>
             <section class="section-pad" id="featured-work">
                 <p class="section-label">Projects</p>
-                <h2 class="section-heading">Stories of Clients,<br>Work &amp; Impact</h2>
+                <h2 class="section-heading">Selected Thumbnail<br>Designs &amp; Concepts</h2>
                 <div class="gallery-grid" id="featured-grid">
                     <div class="gallery-item" data-case="1">
-                        <img src="https://placehold.co/600x380/0c0c14/0080ff?text=Gaming+Thumbnail" alt="Gaming Thumbnail" class="gi-img" loading="lazy" decoding="async" width="600" height="380">
-                        <div class="gi-info"><div class="gi-meta"><span>2026</span><span>Thumbnail Design</span></div><span class="gi-tag">Gaming</span><h4 class="gi-title">CTR Boost for Minecraft Creator</h4></div>
+                        <img src="assets/work-01.webp" alt="One Shot Trap thumbnail (education)" class="gi-img" loading="lazy" decoding="async" width="1280" height="715">
+                        <div class="gi-info"><div class="gi-meta"><span>Redesign concept for Sciastra</span></div><span class="gi-tag">Education</span><h4 class="gi-title">One Shot Trap</h4></div>
                     </div>
                     <div class="gallery-item" data-case="2">
-                        <img src="https://placehold.co/600x380/0c0c14/0080ff?text=Tech+Review" alt="Tech Review" class="gi-img" loading="lazy" decoding="async" width="600" height="380">
-                        <div class="gi-info"><div class="gi-meta"><span>2026</span><span>Thumbnail Redesign</span></div><span class="gi-tag">Tech</span><h4 class="gi-title">Product Review Thumbnail Redesign</h4></div>
+                        <img src="assets/work-02.webp" alt="IPL Business Model thumbnail (documentary)" class="gi-img" loading="lazy" decoding="async" width="1280" height="715">
+                        <div class="gi-info"><div class="gi-meta"><span>Concept design</span></div><span class="gi-tag">Documentary</span><h4 class="gi-title">IPL Business Model</h4></div>
                     </div>
-                    <div class="gallery-item" data-case="3">
-                        <img src="https://placehold.co/600x380/0c0c14/0080ff?text=Vlog+Pack" alt="Vlog Pack" class="gi-img" loading="lazy" decoding="async" width="600" height="380">
-                        <div class="gi-info"><div class="gi-meta"><span>2026</span><span>Brand Pack</span></div><span class="gi-tag">Vlog</span><h4 class="gi-title">Lifestyle Creator Pack (5 Thumbs)</h4></div>
+                    <div class="gallery-item" data-case="5">
+                        <img src="assets/work-05.webp" alt="Moon Pe Mansion thumbnail (gaming)" class="gi-img" loading="lazy" decoding="async" width="1280" height="715">
+                        <div class="gi-info"><div class="gi-meta"><span>Concept design</span></div><span class="gi-tag">Gaming</span><h4 class="gi-title">Moon Pe Mansion</h4></div>
                     </div>
                 </div>
+                <p class="work-note">These are personal and concept designs. Client case studies will be added here.</p>
                 <div class="center-row"><a href="#" class="link-btn" data-page="work" data-cursor="link">See More Projects <span class="arrow">&rarr;</span></a></div>
             </section>
             <section class="section-pad" id="services-section">
@@ -1975,16 +1979,24 @@
             <h2 class="section-heading">Selected Work</h2>
             <div class="gallery-grid" id="gallery-grid">
                 <div class="gallery-item" data-case="1">
-                    <img src="https://placehold.co/600x380/0c0c14/0080ff?text=Gaming+Thumbnail" alt="Gaming Thumbnail" class="gi-img" loading="lazy" decoding="async" width="600" height="380">
-                    <div class="gi-info"><span class="gi-tag">Gaming</span><h4 class="gi-title">CTR Boost for Minecraft Creator</h4></div>
+                    <img src="assets/work-01.webp" alt="One Shot Trap thumbnail (education)" class="gi-img" loading="lazy" decoding="async" width="1280" height="715">
+                    <div class="gi-info"><div class="gi-meta"><span>Redesign concept for Sciastra</span></div><span class="gi-tag">Education</span><h4 class="gi-title">One Shot Trap</h4></div>
                 </div>
                 <div class="gallery-item" data-case="2">
-                    <img src="https://placehold.co/600x380/0c0c14/0080ff?text=Tech+Review" alt="Tech Review" class="gi-img" loading="lazy" decoding="async" width="600" height="380">
-                    <div class="gi-info"><span class="gi-tag">Tech</span><h4 class="gi-title">Product Review Thumbnail Redesign</h4></div>
+                    <img src="assets/work-02.webp" alt="IPL Business Model thumbnail (documentary)" class="gi-img" loading="lazy" decoding="async" width="1280" height="715">
+                    <div class="gi-info"><div class="gi-meta"><span>Concept design</span></div><span class="gi-tag">Documentary</span><h4 class="gi-title">IPL Business Model</h4></div>
                 </div>
                 <div class="gallery-item" data-case="3">
-                    <img src="https://placehold.co/600x380/0c0c14/0080ff?text=Vlog+Pack" alt="Vlog Pack" class="gi-img" loading="lazy" decoding="async" width="600" height="380">
-                    <div class="gi-info"><span class="gi-tag">Vlog</span><h4 class="gi-title">Lifestyle Creator Pack (5 Thumbs)</h4></div>
+                    <img src="assets/work-03.webp" alt="500 Million Budget thumbnail (documentary)" class="gi-img" loading="lazy" decoding="async" width="1280" height="715">
+                    <div class="gi-info"><div class="gi-meta"><span>Concept design</span></div><span class="gi-tag">Documentary</span><h4 class="gi-title">500 Million Budget</h4></div>
+                </div>
+                <div class="gallery-item" data-case="4">
+                    <img src="assets/work-04.webp" alt="Arrest Scene thumbnail (gaming)" class="gi-img" loading="lazy" decoding="async" width="1280" height="715">
+                    <div class="gi-info"><div class="gi-meta"><span>Concept design</span></div><span class="gi-tag">Gaming</span><h4 class="gi-title">Arrest Scene</h4></div>
+                </div>
+                <div class="gallery-item" data-case="5">
+                    <img src="assets/work-05.webp" alt="Moon Pe Mansion thumbnail (gaming)" class="gi-img" loading="lazy" decoding="async" width="1280" height="715">
+                    <div class="gi-info"><div class="gi-meta"><span>Concept design</span></div><span class="gi-tag">Gaming</span><h4 class="gi-title">Moon Pe Mansion</h4></div>
                 </div>
             </div>
         </div>
@@ -2055,6 +2067,7 @@
     <div class="modal-overlay" id="case-modal">
         <div class="modal-content">
             <button class="modal-close" id="modal-close">&times;</button>
+            <img id="modal-img" class="cs-img" alt="" hidden>
             <h2 id="modal-title">Case Study</h2>
             <div class="cs-meta" id="modal-meta"></div>
             <p id="modal-body"></p>
@@ -2496,26 +2509,14 @@
         const modalMeta = document.getElementById('modal-meta');
         const modalBody = document.getElementById('modal-body');
         const modalCtr = document.getElementById('modal-ctr');
+        const modalImg = document.getElementById('modal-img');
 
         const caseData = {
-            1: {
-                title: 'Gaming Thumbnail — Minecraft Creator',
-                meta: 'Client: Top Minecraft YouTuber • CTR Improvement: +34% • Views: 2.1M',
-                body: 'The challenge was to make a saturated niche feel fresh. I analyzed the top 20 competitors, identified visual patterns, and broke them. The final design used unexpected color contrasts, a focal point on the creator\'s face, and text that created curiosity gaps. The result was a thumbnail that outperformed the channel average by 34% in the first 48 hours.',
-                ctr: 'CTR: 12.8% → 17.2%',
-            },
-            2: {
-                title: 'Tech Review Thumbnail Redesign',
-                meta: 'Client: Tech Reviewer (500K subs) • CTR Improvement: +28% • Views: 890K',
-                body: 'The original thumbnails blended into the sea of generic tech reviews. I introduced a signature color palette, bold typography, and product photography that emphasized scale and detail. The redesigned thumbnail series increased the channel\'s average CTR from 6.2% to 7.9% over 30 days.',
-                ctr: 'CTR: 6.2% → 7.9%',
-            },
-            3: {
-                title: 'Lifestyle Creator Thumbnail Pack',
-                meta: 'Client: Lifestyle Vlogger • CTR Improvement: +41% • Views: 3.4M across pack',
-                body: 'This creator needed a cohesive visual identity across 5 video thumbnails. I developed a modular system with consistent framing, color grading, and typography that made the channel instantly recognizable. The pack generated 3.4M total views in the first month, a 41% increase over the previous month\'s performance.',
-                ctr: 'CTR: 5.1% → 7.2%',
-            },
+            1: { title: 'One Shot Trap', meta: 'Education • Redesign concept for Sciastra', body: 'A shocked reaction, a trapped one-shot lecture and a bold “ONE SHOT TRAP” headline raise one clear question for the viewer. The red background keeps all attention on the face and the cage.'.replace(/\\'/g, "'"), ctr: '', img: 'assets/work-01.webp' },
+            2: { title: 'IPL Business Model', meta: 'Documentary • Concept design', body: 'An investigation-board layout, with pinned photos, red string and notes, frames the IPL business as a story to uncover. The two-tier headline reads first, and the presenter’s serious pose on the right adds weight.'.replace(/\\'/g, "'"), ctr: '', img: 'assets/work-02.webp' },
+            3: { title: '500 Million Budget', meta: 'Documentary • Concept design', body: 'Three emotional close-ups share one frame, linked by a single large number headline. The purple-to-red atmosphere gives the thumbnail a dramatic documentary tone.'.replace(/\\'/g, "'"), ctr: '', img: 'assets/work-03.webp' },
+            4: { title: 'Arrest Scene', meta: 'Gaming • Concept design', body: 'A cinematic action-scene composition with tight framing on the struggle, strong facial expressions, police lights and a helicopter for urgency. The bright city backdrop contrasts with the dark uniform.'.replace(/\\'/g, "'"), ctr: '', img: 'assets/work-04.webp' },
+            5: { title: 'Moon Pe Mansion', meta: 'Gaming • Concept design', body: 'A Minecraft mansion built on the lunar surface, with Earth in the sky for scale. Chunky blue and orange title text and the astronaut in the foreground guide the eye toward the build.'.replace(/\\'/g, "'"), ctr: '', img: 'assets/work-05.webp' },
         };
 
         const dynamicCases = {};
@@ -2529,6 +2530,7 @@
             modalMeta.textContent = data.meta;
             modalBody.textContent = data.body;
             modalCtr.textContent = data.ctr;
+            if (data.img) { modalImg.src = data.img; modalImg.alt = data.title + ' thumbnail'; modalImg.hidden = false; } else { modalImg.hidden = true; modalImg.removeAttribute('src'); }
             modal.classList.add('open');
             lenis.stop();
         });
@@ -2638,6 +2640,7 @@
                     meta: metaParts.join(' • '),
                     body: p.summary || '',
                     ctr: (p.ctr_before && p.ctr_after) ? 'CTR: ' + p.ctr_before + ' → ' + p.ctr_after : '',
+                    img: p.image_url || '',
                 };
             });
             const workGrid = document.getElementById('gallery-grid');
