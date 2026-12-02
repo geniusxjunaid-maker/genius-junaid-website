@@ -1828,6 +1828,16 @@
         .cal-perks { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.7rem 2.2rem; margin: 0; padding: 0; }
         .cal-perks li { position: relative; padding-left: 1.2rem; font-size: 0.92rem; color: var(--text-muted); }
         .cal-perks li::before { content: ''; position: absolute; left: 0; top: 50%; width: 8px; height: 8px; margin-top: -4px; border-radius: 50%; background: var(--electric); box-shadow: 0 0 10px var(--electric-glow); }
+
+        /* ── Tablets (portrait): centred hero, head above the tagline ── */
+        @media (min-width: 601px) and (max-width: 900px) {
+            .hero-section { min-height: 100vh; min-height: 100svh; padding-top: 5.5rem; padding-bottom: 4rem; gap: 1rem; align-content: center; justify-items: center; }
+            .hero-copy { text-align: center; padding-left: 0; width: 100%; }
+            .hero-visual { order: -1; margin-top: 0; min-height: 0; }
+            .hero-head { height: min(46svh, 520px); }
+            .hero-tagline { font-size: clamp(2.2rem, 6.4vw, 3.4rem); margin-bottom: 0.6rem; }
+            .scroll-indicator { bottom: 1.2rem; }
+        }
     </style>
 </head>
 <body>
