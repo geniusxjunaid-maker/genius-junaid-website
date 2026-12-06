@@ -1838,6 +1838,14 @@
             .hero-tagline { font-size: clamp(2rem, 5.6vw, 3.1rem); line-height: 1.06; margin-bottom: 0.6rem; }
             .scroll-indicator { bottom: 1.2rem; }
         }
+
+        /* ── Phones: stats in one horizontal row (layout only) ── */
+        @media (max-width: 600px) {
+            .stats-row { flex-wrap: nowrap; gap: 0.3rem; padding: 2.8rem 0.7rem; }
+            .stat-item { flex: 1 1 0; min-width: 0; }
+            .stat-num { font-size: clamp(1.3rem, 7vw, 1.9rem); letter-spacing: -0.04em; }
+            .stat-lbl { font-size: 0.46rem; letter-spacing: 0.1em; margin-top: 0.45rem; }
+        }
     </style>
 </head>
 <body>
