@@ -2224,7 +2224,15 @@
         // ─────────────────────────────────────
         const canvas = document.getElementById('three-canvas');
         const lowEnd = (navigator.hardwareConcurrency || 8) <= 4 || window.innerWidth < 700;
-        const renderer = new THREE.WebGLRenderer({ canvas, antialias: window.devicePixelRatio < 2 && !lowEnd, alpha: true, powerPreference: 'high-performance' });
+        let renderer;
+        try {
+            renderer = new THREE.WebGLRenderer({ canvas, antialias: window.devicePixelRatio < 2 && !lowEnd, alpha: true, powerPreference: 'high-performance' });
+        } catch (err) {
+            // No WebGL on this device / browser: keep the site working without the 3D background.
+            console.warn('WebGL unavailable, running without the 3D background.', err);
+            renderer = { domElement: canvas, setPixelRatio() {}, setSize() {}, render() {}, toneMapping: 0, toneMappingExposure: 1 };
+            canvas.style.display = 'none';
+        }
         renderer.setPixelRatio(lowEnd ? 1 : Math.min(window.devicePixelRatio, 1.5));
         renderer.setSize(window.innerWidth, window.innerHeight);
                 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -2844,12 +2852,48 @@
             loadProjects();
             ScrollTrigger.refresh();
             requestAnimationFrame(animate);
+            window.__moduleReady = true;
             console.log('%c🎬 Junaid Portfolio %c| %cCinematic Edition Ready',
                 'color:#0080ff;font-size:1.3em;', '', 'color:#ffffff;font-weight:bold;');
             console.log('%c✨ Custom 3D thumbnail frames • GSAP ScrollTrigger • Lenis • SplitText • Bloom • Magnetic cursor',
                 'color:#909098;');
         }
         init();
+    </script>
+    <!-- Safety net: if the main script fails (blocked CDN, no WebGL, old browser), keep navigation and content working -->
+    <script>
+    (function () {
+        setTimeout(function () {
+            if (window.__moduleReady) return;
+            var pages = document.querySelectorAll('.page');
+            var links = document.querySelectorAll('[data-page]');
+            function reveal() {
+                var els = document.querySelectorAll('.reveal, .gallery-item, .pillar-card');
+                if (!('IntersectionObserver' in window)) { els.forEach(function (e) { e.classList.add('visible'); }); return; }
+                var io = new IntersectionObserver(function (entries) {
+                    entries.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('visible'); io.unobserve(en.target); } });
+                }, { rootMargin: '0px 0px -8% 0px' });
+                els.forEach(function (e) { if (!e.classList.contains('visible')) io.observe(e); });
+            }
+            links.forEach(function (l) {
+                l.addEventListener('click', function (e) {
+                    if (window.__moduleReady) return;
+                    e.preventDefault();
+                    var n = l.getAttribute('data-page');
+                    pages.forEach(function (p) { p.classList.remove('active'); });
+                    var t = document.getElementById('page-' + n);
+                    if (t) t.classList.add('active');
+                    links.forEach(function (x) { x.classList.toggle('active', x.getAttribute('data-page') === n && !!x.closest('.nav')); });
+                    window.scrollTo(0, 0);
+                    if (n === 'contact' && window.initCalEmbed) window.initCalEmbed();
+                    setTimeout(reveal, 100);
+                });
+            });
+            document.querySelectorAll('.hero-anim, .hero-visual').forEach(function (e) { e.style.opacity = '1'; e.style.transform = 'none'; });
+            document.querySelectorAll('.count[data-target]').forEach(function (e) { e.textContent = e.getAttribute('data-target'); });
+            reveal();
+        }, 2500);
+    })();
     </script>
 </body>
 </html>
